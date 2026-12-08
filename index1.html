@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وزنك صحتك</title>
+<meta name="claude:search" content="A bilingual Arabic and English obesity awareness website made by a medical student group, split into five pages with a language switch and a chat assistant named Alex. Visitors calculate BMI and a realistic weight-loss goal, explore how obesity affects each organ on an interactive body, generate an Egyptian meal plan by calories, build a plate from over 100 Egyptian foods to count its calories, and follow beginner exercises and a 7-day challenge. Includes myth-versus-fact cards, common Egyptian questions about weight loss, and a section with MCQs for medical students. Bold red and white health-campaign look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, direct public-health campaign from medical students to Egyptian families
+   IDEA: a clinic follow-up card — measure, understand, plan, move
+   PICTURE: an interactive body with tappable organs, and a live BMI gauge
+   COLOUR and TYPE: pomegranate red field, charcoal ink, sun-yellow accent; Cairo + IBM Plex Sans Arabic
+   LAYOUT: full-width bands, tool first in each band, stacks to one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16131a);--ink:light-dark(#1d1a22,#f3eef0);--mut:light-dark(#5e5862,#b9b0b6);--red:#c2183f;--redd:light-dark(#9c1032,#e0496b);--sun:#ffc53d;--pan:light-dark(#f6f1f2,#221d26);--line:light-dark(#e6dde0,#3a3340);--ok:light-dark(#1f7a4d,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cairo,"IBM Plex Sans Arabic",sans-serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:65ch;margin:0 0 24px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:20px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--redd);border:1.5px solid currentColor}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.note{font-size:13px;color:var(--mut)}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:6px;align-items:center;padding:8px max(5vw,16px)}
+nav .links{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;flex:1}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px}
+nav a:hover{background:var(--pan)}
+nav a.on{background:var(--red);color:#fff}
+nav a.alexl{border:1.5px solid var(--red)}
+.page{display:none}.page.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+.pager a{font-weight:700;color:var(--redd);text-decoration:none;padding:10px 0}
+#lang{flex:none;background:var(--ink);color:var(--bg);min-height:40px;padding:6px 16px}
+.hero{background:var(--red);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,64px);margin-bottom:12px}
+.hero p{font-size:18px;max-width:46ch;opacity:.95}
+.tag{display:inline-block;background:var(--sun);color:#1d1a22;font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px;margin-bottom:16px}
+.cta{display:inline-block;background:#fff;color:var(--red);font-weight:700;text-decoration:none;border-radius:999px;padding:10px 22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stats div{border-top:2px solid rgba(255,255,255,.5);padding-top:8px;font-size:14px}
+.stats b{display:block;font-family:Cairo;font-size:clamp(22px,3vw,32px);line-height:1.1;white-space:nowrap}
+.hero svg{width:100%;height:auto;max-height:420px}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:260px}}
+</style>
+<nav><div class="in">
+<div class="links">
+<a href="#home" data-pg="home" data-t="p1">الرئيسية</a><a href="#food" data-pg="food" data-t="p2">الأكل</a><a href="#activity" data-pg="activity" data-t="p3">الحركة</a><a href="#learn" data-pg="learn" data-t="p4">اعرف أكتر</a><a href="#alex" data-pg="alex" data-t="p5" class="alexl">💬 اسأل أليكس</a>
+</div>
+<button id="lang" aria-label="Switch language">English</button>
+</div></nav>
+
+<div class="page" id="pg-home">
+<header class="band hero"><div class="in">
+<div>
+<span class="tag" data-t="tag">جامعة باديا · Group B1</span>
+<h1 data-t="h1">وزنك صحتك</h1>
+<p data-t="hp">موقع توعية عن السمنة من طلبة الطب. احسب وزنك وشوف هدفك الواقعي، واعرف السمنة بتأثر على جسمك إزاي، وخد نظام أكل مصري وتمارين تناسبك.</p>
+<p><a class="cta" href="#calc" data-t="cta">ابدأ احسب وزنك</a></p>
+<div class="stats">
+<div><b>5–10%</b><span data-t="s1">نزول بسيط في الوزن بيحسن السكر والضغط</span></div>
+<div><b data-t="s2b">150 دقيقة</b><span data-t="s2">حركة متوسطة في الأسبوع</span></div>
+<div><b data-t="s3b">½–1 كجم</b><span data-t="s3">معدل نزول آمن في الأسبوع</span></div>
+</div>
+</div>
+<svg viewBox="0 0 320 300" aria-hidden="true">
+<defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient></defs>
+<ellipse cx="160" cy="282" rx="130" ry="12" fill="#000" opacity=".18"/>
+<rect x="40" y="150" width="240" height="120" rx="22" fill="url(#hg)"/>
+<rect x="58" y="168" width="204" height="58" rx="12" fill="#c2183f" opacity=".12"/>
+<path d="M78 210 A82 82 0 0 1 242 210" fill="none" stroke="#1f7a4d" stroke-width="12" stroke-dasharray="70 300"/>
+<path d="M78 210 A82 82 0 0 1 242 210" fill="none" stroke="#ffc53d" stroke-width="12" stroke-dasharray="0 72 60 300"/>
+<path d="M78 210 A82 82 0 0 1 242 210" fill="none" stroke="#e0496b" stroke-width="12" stroke-dasharray="0 134 130 300"/>
+<line x1="160" y1="210" x2="200" y2="150" stroke="#1d1a22" stroke-width="5" stroke-linecap="round"/>
+<circle cx="160" cy="210" r="9" fill="#1d1a22"/>
+<text x="160" y="252" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="22" fill="#1d1a22">BMI</text>
+<path d="M160 118 C 120 70, 70 95, 100 130 L160 178 L220 130 C 250 95, 200 70, 160 118 Z" fill="#ffc53d" stroke="#fff" stroke-width="4"/>
+<path d="M116 116 h22 l8 -16 l12 30 l10 -20 h34" fill="none" stroke="#1d1a22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div></header>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+.res .big{font-family:Cairo;font-weight:800;font-size:clamp(44px,7vw,72px);line-height:1}
+.meter{position:relative;height:16px;border-radius:999px;background:linear-gradient(90deg,#5aa9e6 0 14%,#1f9d61 14% 38%,#ffc53d 38% 58%,#f08a24 58% 78%,#c2183f 78%);margin:18px 0 6px}
+[dir=rtl] .meter{transform:scaleX(-1)}
+.pin{position:absolute;top:-6px;width:6px;height:28px;border-radius:3px;background:var(--ink);transition:left .5s}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.kv div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}
+.kv b{display:block;font-family:Cairo;font-size:22px}
+@media(max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="calc"><div class="in">
+<h2 data-t="c_h">احسب وزنك وهدفك</h2>
+<p class="lead" data-t="c_p">مش محتاج توصل للوزن المثالي مرة واحدة. أول هدف واقعي هو تنزل 5–10% من وزنك، وده لوحده بيفرق في صحتك.</p>
+<div class="calc">
+<div class="card">
+<div class="g2">
+<div><label for="w" data-t="l_w">الوزن (كجم)</label><input id="w" type="number" inputmode="decimal" value="92" min="25" max="300"></div>
+<div><label for="h" data-t="l_h">الطول (سم)</label><input id="h" type="number" inputmode="decimal" value="168" min="100" max="230"></div>
+<div><label for="a" data-t="l_a">السن</label><input id="a" type="number" inputmode="numeric" value="35" min="18" max="100"></div>
+<div><label for="s" data-t="l_s">النوع</label><select id="s"><option value="f" data-t="o_f">أنثى</option><option value="m" data-t="o_m">ذكر</option></select></div>
+<div><label for="wa" data-t="l_wa">محيط الوسط (سم) — اختياري</label><input id="wa" type="number" inputmode="decimal" placeholder="98"></div>
+<div><label for="act" data-t="l_act">نشاطك اليومي</label><select id="act"><option value="1.2" data-t="a1">قاعد أغلب الوقت</option><option value="1.375" selected data-t="a2">حركة خفيفة</option><option value="1.55" data-t="a3">حركة متوسطة</option><option value="1.725" data-t="a4">نشيط جداً</option></select></div>
+</div>
+<p class="note" data-t="c_n">الحاسبة للكبار فوق 18 سنة. مش مناسبة للحوامل، وممكن تبقى غير دقيقة عند الرياضيين اللي عضلاتهم كتير. الأرقام المكتوبة مثال، غيّرها بأرقامك.</p>
+</div>
+<div class="card res" aria-live="polite">
+<div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap"><span class="big" id="bmi">–</span><b id="cat" style="font-size:20px"></b></div>
+<div class="meter"><span class="pin" id="pin"></span></div>
+<div class="ticks"><span>18.5</span><span>25</span><span>30</span><span>35</span></div>
+<div class="kv">
+<div><span data-t="k1">الوزن الطبيعي لطولك</span><b id="rng">–</b></div>
+<div><span data-t="k2">هدفك الأول (5–10%)</span><b id="goal">–</b></div>
+<div><span data-t="k3">المدة التقريبية للهدف الأول</span><b id="dur">–</b></div>
+<div><span data-t="k4">نسبة الوسط للطول</span><b id="whr">–</b></div>
+</div>
+<p id="msg" style="margin:14px 0 0"></p>
+</div>
+</div>
+</div></section>
+
+<style>
+#body{background:var(--pan)}
+.bj{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.bj svg{width:100%;max-height:520px}
+.org{cursor:pointer}
+.org:hover circle:first-child,.org.on circle:first-child{stroke:var(--sun);stroke-width:5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+#organ h3{color:var(--redd);font-size:26px}
+@media(max-width:760px){.bj{grid-template-columns:minmax(0,1fr)}.bj svg{max-height:360px}}
+</style>
+<section class="band" id="body"><div class="in">
+<h2 data-t="b_h">رحلة الجسم: السمنة بتعمل إيه جوه؟</h2>
+<p class="lead" data-t="b_p">دوس على أي عضو في الرسمة أو من الأزرار، واعرف تأثير الوزن الزيادة عليه.</p>
+<div class="bj">
+<svg viewBox="0 0 300 520" role="img" aria-label="Human body">
+<g fill="var(--bg)" stroke="var(--line)" stroke-width="3">
+<circle cx="150" cy="58" r="40"/>
+<rect x="135" y="94" width="30" height="22"/>
+<path d="M78 120 Q150 104 222 120 L232 290 Q150 316 68 290 Z"/>
+<rect x="38" y="126" width="34" height="170" rx="17"/>
+<rect x="228" y="126" width="34" height="170" rx="17"/>
+<rect x="88" y="296" width="52" height="210" rx="24"/>
+<rect x="160" y="296" width="52" height="210" rx="24"/>
+</g>
+<g id="orgs"></g>
+</svg>
+<div class="card" id="organ"></div>
+</div>
+</div></section>
+
+<nav class="pager" aria-label="pages"><span></span><a href="#food" data-t="nx1">الصفحة الجاية: الأكل ←</a></nav>
+</div>
+<div class="page" id="pg-food">
+<style>
+.diet{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.goalseg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.goalseg button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.goalseg button.on{background:var(--ink);color:var(--bg)}
+.kcal{font-family:Cairo;font-weight:800;font-size:clamp(34px,5vw,50px);line-height:1.1;color:var(--redd)}
+.meal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.meal:last-child{border:0}
+.meal .t{font-size:13px;color:var(--mut);font-weight:600}
+.meal .n{font-weight:600}
+.meal .k{white-space:nowrap;font-weight:700;align-self:center}
+.meal button{grid-column:1/-1;justify-self:start;min-height:36px;padding:4px 14px;font-size:14px}
+.sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;margin-top:10px}
+@media(max-width:760px){.diet{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="diet"><div class="in">
+<h2 data-t="d_h">نظامك الغذائي المصري</h2>
+<p class="lead" data-t="d_p">الموقع بيحسب احتياجك من السعرات من بياناتك اللي فوق، ويطلعلك يوم أكل من الأكل المصري العادي. مش عاجبك وجبة؟ بدّلها بواحدة تانية.</p>
+<div class="diet">
+<div class="card">
+<label data-t="d_g">هدفك</label>
+<div class="goalseg" id="goalseg">
+<button data-g="lose" class="on" data-t="g1">أخس</button><button data-g="keep" data-t="g2">أثبّت وزني</button><button data-g="gain" data-t="g3">أزوّد</button>
+</div>
+<div class="note" data-t="d_need">احتياجك اليومي</div>
+<div class="kcal" id="tdee">–</div>
+<div class="note" style="margin-top:10px" data-t="d_tar">هدفك من السعرات</div>
+<div class="kcal" id="target">–</div>
+<p class="note" id="dnote"></p>
+<button id="regen" data-t="d_new">طلّع نظام جديد</button>
+<p class="note" data-t="d_warn">⚠️ مش مناسب للأطفال والحوامل والمرضعات، ولا لمرضى السكر اللي بياخدوا أنسولين أو أقراص من غير متابعة دكتور. السعرات تقريبية.</p>
+</div>
+<div class="card"><div id="plan"></div><div class="sum" id="psum"></div></div>
+</div>
+</div></section>
+
+<style>
+#cam{background:var(--ink);color:var(--bg)}
+#cam .lead{color:light-dark(#cfc7cc,#5e5862)}
+.camg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.drop{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed light-dark(#8a8290,#8a8290);border-radius:18px;overflow:hidden;cursor:pointer;text-align:center;padding:16px;font-weight:600;font-size:17px}
+.drop img{width:100%;height:100%;object-fit:cover}
+.cres{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;min-height:200px}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.macros div{background:var(--pan);border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.macros b{display:block;font-size:20px;font-family:Cairo}
+@media(max-width:760px){.camg{grid-template-columns:minmax(0,1fr)}}
+.plate{}
+.ph{font-size:clamp(24px,3vw,32px)}
+.pltools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pltools input{max-width:320px;border-radius:999px}
+.pltabs{display:flex;gap:6px;overflow-x:auto}
+.pltabs button{flex:none;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.5);font-weight:600;min-height:40px;font-size:14px}
+.pltabs button.on{background:var(--sun);color:#1d1a22;border-color:var(--sun)}
+.plg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{cursor:pointer;background:var(--bg);color:var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
+.tile.sel{border-color:var(--sun)}
+.tile .em{font-size:30px;line-height:1}
+.tile b{font-size:15px;line-height:1.3}
+.tile .por{font-size:12px;color:var(--mut)}
+.tile .kc{font-weight:700;color:var(--redd);font-size:14px}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px}
+.qty button{width:40px;min-height:40px;padding:0;font-size:20px}
+.qty button.minus{background:var(--pan);color:var(--ink)}
+.qty span{font-weight:800;font-family:Cairo;font-size:18px}
+.ptot{position:sticky;top:70px;background:var(--bg);color:var(--ink);border-radius:20px;padding:18px}
+.ptot .big{font-family:Cairo;font-weight:800;font-size:clamp(38px,5vw,52px);line-height:1;color:var(--redd)}
+.pbar{height:10px;background:var(--pan);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.pbar i{display:block;height:100%;background:var(--red)}
+.plist{list-style:none;margin:10px 0;padding:0;font-size:14px}
+.plist li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.plist li span:last-child{white-space:nowrap;font-weight:700}
+.swap{background:var(--pan);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+@media(max-width:860px){.plg{grid-template-columns:minmax(0,1fr)}.ptot{position:static;order:-1}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+<section class="band" id="cam"><div class="in">
+<div class="plate" id="plate">
+<h2 class="ph" data-t="pl_h">🍽️ ابني طبقك واعرف سعراته</h2>
+<p class="lead" data-t="pl_p">أكتر من 100 أكلة مصرية. دوس على أي أكلة تضيفها لطبقك، وشوف السعرات والبروتين والكارب والدهون، وبدائل أخف.</p>
+<div class="pltools">
+<input id="plq" type="search" data-tp="pl_s" placeholder="دوّر على أكلة… (فول، كشري، رز)">
+<div class="pltabs" id="pltabs"></div>
+</div>
+<div class="plg">
+<div class="tiles" id="tiles"></div>
+<aside class="ptot" id="ptot" aria-live="polite"></aside>
+</div>
+</div>
+</div></section>
+
+<nav class="pager"><a href="#home" data-t="pv2">→ الرئيسية</a><a href="#activity" data-t="nx2">الصفحة الجاية: الحركة ←</a></nav>
+</div>
+<div class="page" id="pg-activity">
+<style>
+.lvl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.lvl button{background:var(--pan);color:var(--ink);border:1px solid var(--line)}
+.lvl button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.ex .card{display:flex;flex-direction:column;gap:6px}
+.ex svg{width:64px;height:64px;color:var(--redd)}
+.dose{font-weight:700;color:var(--redd)}
+.warn{margin-top:18px;border-inline-start:4px solid var(--sun);padding:10px 14px;background:var(--pan);border-radius:8px}
+</style>
+<section class="band" id="move"><div class="in">
+<h2 data-t="e_h">التمارين: ابدأ من مكانك</h2>
+<p class="lead" data-t="e_p">لو صعب عليك تعمل دايت، الحركة لوحدها بتحمي قلبك وتظبط السكر والضغط حتى لو الوزن نزل شوية بس. وأحسن نتيجة بتيجي من الحركة مع الأكل الصح.</p>
+<div class="lvl" id="lvl">
+<button data-l="0" class="on" data-t="lv0">مبتدئ</button><button data-l="1" data-t="lv1">صديقة للمفاصل</button><button data-l="2" data-t="lv2">في البيت</button><button data-l="3" data-t="lv3">متوسط</button>
+</div>
+<div class="ex" id="ex"></div>
+<p class="warn" data-t="e_w">⚠️ لو عندك مرض في القلب أو ضغط أو سكر أو ألم في الصدر، استشير دكتور قبل ما تبدأ. وقّف أي تمرين لو حسيت بدوخة أو ألم في الصدر أو نهجان شديد.</p>
+</div></section>
+
+<style>
+#challenge{background:var(--pan)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:start;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:150px;font-weight:400}
+.day b{font-family:Cairo;font-size:15px}
+.day.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.prog{height:10px;background:var(--line);border-radius:999px;margin:16px 0;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+@media(max-width:900px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:0}}
+</style>
+<section class="band" id="challenge"><div class="in">
+<h2 data-t="ch_h">تحدي 7 أيام</h2>
+<p class="lead" data-t="ch_p">كل يوم مهمة صغيرة. دوس على اليوم لما تخلّصه.</p>
+<div class="prog"><i id="pbar"></i></div>
+<p id="ptxt" style="font-weight:700"></p>
+<div class="days" id="days"></div>
+</div></section>
+
+<nav class="pager"><a href="#food" data-t="pv3">→ الأكل</a><a href="#learn" data-t="nx3">الصفحة الجاية: اعرف أكتر ←</a></nav>
+</div>
+<div class="page" id="pg-learn">
+<style>
+.myths{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.myth{text-align:start;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:170px;font-weight:400;display:flex;flex-direction:column;gap:8px}
+.myth .q{font-family:Cairo;font-weight:800;font-size:19px}
+.myth .lab{font-size:13px;font-weight:700;color:var(--redd)}
+.myth.open{background:var(--bg);border-color:var(--ok)}
+.myth.open .lab{color:var(--ok)}
+</style>
+<section class="band" id="myths"><div class="in">
+<h2 data-t="my_h">أسطورة ولا حقيقة؟</h2>
+<p class="lead" data-t="my_p">دوس على الكارت عشان تشوف الرد العلمي.</p>
+<div class="myths" id="mythList"></div>
+</div></section>
+
+<style>
+#faq{background:var(--pan)}
+.faq{max-width:900px}
+.faq details{background:var(--bg);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;font-family:Cairo;font-size:17px;list-style:none;display:flex;gap:10px;justify-content:space-between}
+.faq summary::after{content:"+";color:var(--redd);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq summary::-webkit-details-marker{display:none}
+.faq .ans{padding:0 18px 16px;margin:0}
+.faq .who{display:inline-block;font-size:12px;font-weight:700;color:var(--redd);margin-bottom:4px}
+</style>
+<section class="band" id="faq"><div class="in">
+<h2 data-t="q_h">أسئلة بنسمعها كتير في مصر</h2>
+<p class="lead" data-t="q_p">جمعنا أشهر الأسئلة اللي الناس بتسألها عن الوزن والتخسيس، ورديّنا عليها بالعلم وبالبساطة.</p>
+<div class="faq" id="faqList"></div>
+</div></section>
+
+<style>
+#field{background:var(--red);color:#fff}
+#field .lead{color:#fff;opacity:.92}
+.fg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:center}
+.vid{aspect-ratio:16/9;background:#1d1a22;border-radius:18px;display:grid;place-items:center;overflow:hidden;text-align:center;padding:16px}
+.vid video{width:100%;height:100%}
+#field button{background:#fff;color:var(--red)}
+.fg ul{margin:0;padding-inline-start:20px}
+@media(max-width:760px){.fg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="field"><div class="in">
+<h2 data-t="f_h">من الميدان</h2>
+<p class="lead" data-t="f_p">نزلنا الريف وعملنا مقابلات مع الناس عن الأكل والحركة والسمنة، وطلعنا منها فيديو توعوي.</p>
+<div class="fg">
+<div class="vid" id="vid"><div><p style="margin:0 0 12px" data-t="f_v">فيديو الزيارة الميدانية</p><button type="button" id="vbtn" data-t="f_b">اختار الفيديو من جهازك وشغّله</button><input id="vfile" type="file" accept="video/*" hidden></div></div>
+<div>
+<h3 data-t="f_did">إحنا عملنا إيه؟</h3>
+<ul data-t="f_ul">
+<li>مقابلات مع أهالي في الريف عن عاداتهم في الأكل والحركة.</li>
+<li>فيديو توعوي بالإنجليزي (أقل من 6 دقايق).</li>
+<li>فلايرات مطبوعة بسيطة بالرسومات للي مبيعرفوش يقروا.</li>
+<li>بوستر طبي بالإنجليزي وبوستر للناس بالعربي.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<style>
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.st ul{padding-inline-start:20px;margin:0}
+.qq{margin-bottom:18px}
+.qq p{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:start;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-weight:400}
+.opt.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+.exp{font-size:14px;color:var(--mut)}
+footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut);text-align:center}
+@media(max-width:760px){.st{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="students"><div class="in">
+<h2 data-t="st_h">لطلبة الطب</h2>
+<div class="st">
+<div class="card">
+<h3 data-t="st_b">السمنة باختصار</h3>
+<ul data-t="st_ul">
+<li><b>التعريف:</b> BMI ≥ 30 كجم/م² (الوزن الزيادة 25–29.9). نسبة الوسط للطول ≥ 0.5 بتدل على سمنة البطن.</li>
+<li><b>توازن الطاقة:</b> أكل أكتر من الحرق لفترة طويلة، وبيأثر فيها الوراثة والبيئة والنوم والضغط النفسي وبعض الأدوية (الكورتيزون وبعض أدوية الذهان).</li>
+<li><b>الهرمونات:</b> مقاومة اللبتين بتضعف الإحساس بالشبع، والجريلين بيزود الجوع، ومقاومة الأنسولين بتربط دهون البطن بالسكر من النوع التاني.</li>
+<li><b>الدهون الحشوية</b> بتطلع أحماض دهنية حرة وسيتوكينات (TNF-α و IL-6) بتعمل التهاب مزمن بسيط.</li>
+<li><b>المضاعفات:</b> السكر النوع التاني، الضغط، اضطراب الدهون، الكبد الدهني (MASLD)، انقطاع النفس أثناء النوم، خشونة الركبة، تكيس المبايض، الارتجاع، وبعض أنواع السرطان.</li>
+<li><b>أسباب ثانوية لازم تستبعدها:</b> قصور الغدة الدرقية، متلازمة كوشينج، الأدوية.</li>
+<li><b>العلاج:</b> الأكل والحركة وتعديل السلوك الأول، وبعدين الأدوية (زي GLP-1 agonists) وجراحات السمنة لحالات مختارة.</li>
+</ul>
+</div>
+<div class="card" id="mcq"></div>
+</div>
+</div></section>
+<nav class="pager"><a href="#activity" data-t="pv4">→ الحركة</a><a href="#alex" data-t="nx4">اسأل أليكس ←</a></nav>
+</div>
+<div class="page" id="pg-alex">
+<style>
+#chat{background:radial-gradient(120% 90% at 50% 0%,#3a0f22 0%,#1a0c16 55%,#120a10 100%);color:#fff;min-height:calc(100vh - 57px)}
+.aw{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.halo{position:absolute;top:4%;left:50%;width:min(420px,86%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,197,61,.28),rgba(194,24,63,.18) 45%,transparent 70%);transition:transform .4s}
+.stage.listen .halo{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.08)}}
+#alexSvg{position:relative;width:min(380px,82%);height:auto;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-6px)}}
+#alexSvg .eyes{transform-origin:center;transform-box:fill-box;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+#alexSvg .mo{opacity:0}
+.stage.speak #alexSvg .mc{opacity:0}
+.stage.speak #alexSvg .mo{opacity:1;transform-origin:center;transform-box:fill-box;animation:talk .22s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+#alexSvg .think{opacity:0;transition:opacity .3s}
+.stage.think #alexSvg .think{opacity:1}
+.stage.think #alexSvg .think circle{animation:dot 1s infinite}
+.stage.think #alexSvg .think circle:nth-child(2){animation-delay:.2s}.stage.think #alexSvg .think circle:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{transform:translateY(-6px)}}
+.stage.listen #alexSvg .brows{transform:translateY(-3px)}
+.name{font-family:Cairo;font-weight:800;font-size:clamp(30px,4vw,40px);margin:4px 0 0}
+.role{color:#f2c6d2;margin:0 0 10px;font-size:15px}
+.status{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 16px;font-weight:600;font-size:15px}
+.status i{width:10px;height:10px;border-radius:50%;background:#7c7480}
+.stage.listen .status i{background:#ffc53d;animation:pulse2 1s infinite}.stage.think .status i{background:#5aa9e6}.stage.speak .status i{background:#5fd49a}
+@keyframes pulse2{50%{opacity:.3}}
+.hear{background:#ffc53d;color:#1d1a22;margin-bottom:10px;animation:pulse2 1.6s infinite}
+.mode{display:block;font-size:13px;color:#f2c6d2;margin-top:8px}
+.ckbig{margin-top:14px;background:#fff;color:#c2183f;font-family:Cairo;font-weight:800;font-size:17px;padding:10px 24px}
+.sugg .ckb{background:#ffc53d;color:#1d1a22;border-color:#ffc53d;font-weight:700}
+.rcard{display:flex;flex-direction:column;gap:6px;max-width:94%;white-space:normal}
+.rcard .rt{font-family:Cairo;color:#9c1032}.rrow{display:flex;gap:14px;align-items:center}.rbig{font-family:Cairo;font-weight:800;font-size:44px;line-height:1}
+.rmeter{height:10px;border-radius:999px;background:#eee;overflow:hidden}.rmeter i{display:block;height:100%}
+.rcard ul{margin:0;padding-inline-start:20px}.rlink{color:#c2183f;font-weight:700}.rn{font-size:12px;color:#6b6470}
+.ctrls{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:16px}
+#mic{width:84px;height:84px;border-radius:50%;padding:0;font-size:34px;background:#ffc53d;color:#1d1a22;box-shadow:0 10px 30px rgba(255,197,61,.35)}
+#mic.live{background:#c2183f;color:#fff;box-shadow:0 0 0 10px rgba(194,24,63,.25)}
+.round{width:52px;height:52px;border-radius:50%;padding:0;font-size:20px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(6px)}
+.msgs{display:flex;flex-direction:column;gap:10px;height:min(52vh,460px);overflow-y:auto;padding:4px}
+.bub{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.bub.me{align-self:flex-end;background:#c2183f;color:#fff;border-end-end-radius:4px}
+.bub.bot{align-self:flex-start;background:#fff;color:#1d1a22;border-end-start-radius:4px}
+.bub .say{display:block;margin-top:6px;background:none;color:#9c1032;padding:0;min-height:30px;font-size:14px}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.sugg button{flex:none;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);font-weight:400;font-size:14px;min-height:38px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;border-radius:999px;padding-inline:18px;background:#fff;color:#1d1a22;border:0}
+.ask button{flex:none;width:48px;padding:0;font-size:18px}
+#chat .note{color:#cdbcc3}
+@media(max-width:860px){.aw{grid-template-columns:minmax(0,1fr);gap:16px}#alexSvg{width:min(190px,52%)}.role{display:none}.name{font-size:26px}.ctrls{margin-top:10px}#mic{width:68px;height:68px;font-size:28px}.msgs{height:42vh}}
+</style>
+<section class="band" id="chat"><div class="aw">
+<div class="stage" id="stage">
+<div class="halo"></div>
+<svg id="alexSvg" viewBox="0 0 300 360" role="img" aria-label="Alex">
+<defs>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a52"/><stop offset="1" stop-color="#1e1530"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6d6"/><stop offset="1" stop-color="#f7cdb4"/></linearGradient>
+<radialGradient id="iris" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#c2183f"/><stop offset="1" stop-color="#4a0a1c"/></radialGradient>
+<linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3dde6"/></linearGradient>
+</defs>
+<g class="think" fill="#ffc53d"><circle cx="232" cy="40" r="7"/><circle cx="252" cy="28" r="9"/><circle cx="276" cy="14" r="11"/></g>
+<path d="M40 360 C44 290 84 262 150 258 C216 262 256 290 260 360 Z" fill="url(#coat)"/>
+<path d="M120 262 L150 330 L180 262 Z" fill="#cfe6f5"/>
+<path d="M144 276 L156 276 L160 318 L150 330 L140 318 Z" fill="#c2183f"/>
+<path d="M120 262 L150 300 L132 360 L104 360 Z M180 262 L150 300 L168 360 L196 360 Z" fill="#fff" stroke="#d8d0dc" stroke-width="2"/>
+<path d="M112 268 C96 300 104 330 128 332" fill="none" stroke="#2b2240" stroke-width="5" stroke-linecap="round"/>
+<circle cx="130" cy="333" r="7" fill="#9aa3ad" stroke="#2b2240" stroke-width="3"/>
+<rect x="184" y="300" width="40" height="22" rx="5" fill="#c2183f"/><text x="204" y="316" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="13" fill="#fff">B1</text>
+<path d="M134 228 L134 262 Q150 272 166 262 L166 228 Z" fill="#f2c2a6"/>
+<path d="M150 46 C92 46 70 92 74 146 C78 196 110 238 150 244 C190 238 222 196 226 146 C230 92 208 46 150 46 Z" fill="url(#skin)"/>
+<ellipse cx="74" cy="152" rx="10" ry="16" fill="#f7cdb4"/><ellipse cx="226" cy="152" rx="10" ry="16" fill="#f7cdb4"/>
+<path d="M66 150 C52 70 108 18 160 22 C222 26 254 78 236 150 C232 118 222 98 206 86 C208 104 200 112 192 116 C190 98 180 86 168 80 C166 98 154 106 140 108 C146 94 144 84 138 78 C122 98 104 104 88 106 C96 96 98 88 96 82 C80 96 70 118 66 150 Z" fill="url(#hair)"/>
+<path d="M100 60 C120 44 150 40 176 46" fill="none" stroke="#6b5590" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<g class="brows" fill="none" stroke="#2b1f3d" stroke-width="5" stroke-linecap="round" style="transition:transform .3s"><path d="M98 128 Q114 120 130 126"/><path d="M170 126 Q186 120 202 128"/></g>
+<g class="eyes">
+<ellipse cx="116" cy="158" rx="19" ry="24" fill="#fff"/><ellipse cx="184" cy="158" rx="19" ry="24" fill="#fff"/>
+<ellipse cx="118" cy="162" rx="14" ry="19" fill="url(#iris)"/><ellipse cx="182" cy="162" rx="14" ry="19" fill="url(#iris)"/>
+<ellipse cx="118" cy="164" rx="6" ry="9" fill="#2b0a14"/><ellipse cx="182" cy="164" rx="6" ry="9" fill="#2b0a14"/>
+<circle cx="112" cy="152" r="5" fill="#fff"/><circle cx="176" cy="152" r="5" fill="#fff"/><circle cx="124" cy="172" r="2.5" fill="#fff"/><circle cx="188" cy="172" r="2.5" fill="#fff"/>
+<path d="M95 146 Q114 128 138 142" fill="none" stroke="#1e1530" stroke-width="5" stroke-linecap="round"/><path d="M162 142 Q186 128 205 146" fill="none" stroke="#1e1530" stroke-width="5" stroke-linecap="round"/>
+</g>
+<ellipse cx="100" cy="194" rx="13" ry="7" fill="#ff8fa3" opacity=".45"/><ellipse cx="200" cy="194" rx="13" ry="7" fill="#ff8fa3" opacity=".45"/>
+<path d="M150 182 L146 196 L152 197" fill="none" stroke="#d9a58a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="mc" d="M134 212 Q150 224 166 212" fill="none" stroke="#8a2a3a" stroke-width="4" stroke-linecap="round"/>
+<g class="mo"><ellipse cx="150" cy="215" rx="12" ry="10" fill="#7a1d2e"/><ellipse cx="150" cy="221" rx="7" ry="4" fill="#ff8fa3"/></g>
+</svg>
+<p class="name" data-t="al_h">أليكس</p>
+<p class="role" data-t="al_p">مساعدك في السمنة والأكل الصحي والرياضة — من تدريب فريق B1</p>
+<span class="status"><i></i><span id="stxt">جاهز</span></span>
+<div class="ctrls">
+<button type="button" id="mic" hidden aria-label="mic">🎤</button>
+<button type="button" class="round" id="clr" aria-label="new chat">↺</button>
+</div>
+<button type="button" class="ckbig" id="ckbtn" data-t="al_ck">🩺 كشف أليكس السريع</button>
+<div hidden>
+</div>
+</div>
+<div class="panel">
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="sugg" id="sugg"></div>
+<form class="ask" id="askf">
+<input id="q" autocomplete="off" data-tp="al_ph" placeholder="اكتب سؤالك هنا…">
+<button id="send" aria-label="send">➤</button>
+</form>
+<p class="note" data-t="al_n">أليكس مساعد توعوي ومش دكتور، ومبيشخّصش ولا بيكتب علاج. لو عندك أعراض أو بتاخد أدوية ارجع لطبيبك. في الطوارئ اتصل بالإسعاف 123.</p>
+</div>
+</div></section>
+</div>
+<footer data-t="foot">المعلومات في الموقع للتوعية فقط ومش بديل عن استشارة الطبيب. · جامعة باديا · Group B1 · 2026</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='ar';try{if(localStorage.getItem('b1-lang')==='en')L='en'}catch(e){}
+const A=()=>L==='ar';
+const n=(v,d=0)=>Number(v).toLocaleString(A()?'ar-EG':'en-US',{maximumFractionDigits:d});
+const tx=p=>p[A()?0:1];
+
+/* ---------- English for static text (Arabic is read from the page) ---------- */
+const EN={p1:'Home',p2:'Food',p3:'Activity',p4:'Learn more',p5:'💬 Ask Alex',nx1:'Next page: Food →',nx2:'Next page: Activity →',nx3:'Next page: Learn more →',nx4:'Ask Alex →',pv2:'← Home',pv3:'← Food',pv4:'← Activity',
+q_h:'Questions we hear a lot in Egypt',q_p:'We gathered the most common questions people ask about weight and slimming, and answered them simply and scientifically.',
+al_h:'Alex',al_p:'Your assistant for obesity, healthy eating and exercise — trained by Group B1',al_ph:'Type your question here…',al_ck:'🩺 Alex’s quick check-up',al_hear:'▶ Tap here and Alex will welcome you',al_n:'Alex is an awareness assistant, not a doctor; it doesn’t diagnose or prescribe. If you have symptoms or take medicines, see your doctor. In an emergency call the ambulance on 123.',
+tag:'Badya University · Group B1',h1:'Your weight, your health',hp:'An obesity awareness site by medical students. Check your weight and a realistic goal, see how obesity affects your body, and get an Egyptian meal plan and exercises that fit you.',cta:'Calculate your BMI',
+s1:'A small weight loss that improves blood sugar and blood pressure',s2b:'150 min',s2:'of moderate activity per week',s3b:'½–1 kg',s3:'safe weight loss per week',
+c_h:'Your weight and your goal',c_p:'You don’t need to reach your ideal weight at once. A realistic first goal is losing 5–10% of your weight, and that alone improves your health.',
+l_w:'Weight (kg)',l_h:'Height (cm)',l_a:'Age',l_s:'Sex',o_f:'Female',o_m:'Male',l_wa:'Waist (cm) — optional',l_act:'Daily activity',a1:'Mostly sitting',a2:'Lightly active',a3:'Moderately active',a4:'Very active',
+c_n:'For adults over 18. Not for pregnancy, and may be inaccurate for very muscular athletes. The numbers shown are an example; change them to yours.',
+k1:'Healthy weight for your height',k2:'Your first goal (5–10%)',k3:'Approx. time to first goal',k4:'Waist-to-height ratio',
+b_h:'Body journey: what obesity does inside',b_p:'Tap any organ on the drawing or the buttons to see how extra weight affects it.',
+d_h:'Your Egyptian meal plan',d_p:'The site works out your calorie needs from your details above and builds a day of everyday Egyptian food. Don’t like a meal? Swap it.',
+d_g:'Your goal',g1:'Lose',g2:'Maintain',g3:'Gain',d_need:'Your daily needs',d_tar:'Your calorie target',d_new:'New plan',
+d_warn:'⚠️ Not for children, pregnant or breastfeeding women, or people with diabetes on insulin or tablets without a doctor’s follow-up. Calories are approximate.',
+m_h:'Calorie camera',m_p:'Take a photo of your plate or upload one, and AI will estimate the food in it and its calories.',m_drop:'📷 Tap here to take a photo or choose one',m_go:'Estimate calories',pl_h:'🍽️ Build your plate and see its calories',pl_p:'Over 100 Egyptian foods. Tap any food to add it to your plate and see the calories, protein, carbs and fat, plus lighter swaps.',pl_s:'Search a food… (ful, koshari, rice)',
+m_wait:'Your result will show here. It is an estimate; hidden oil and sugar can change it a lot.',
+e_h:'Exercise: start where you are',e_p:'If dieting is hard for you, movement alone protects your heart and helps blood sugar and blood pressure, even if you lose only a little weight. The best results come from movement plus healthy eating.',
+lv0:'Beginner',lv1:'Joint-friendly',lv2:'At home',lv3:'Intermediate',
+e_w:'⚠️ If you have heart disease, high blood pressure, diabetes or chest pain, ask a doctor before you start. Stop any exercise if you feel dizzy, have chest pain or severe breathlessness.',
+ch_h:'7-day challenge',ch_p:'One small task a day. Tap the day when you finish it.',my_h:'Myth or fact?',my_p:'Tap a card to see the scientific answer.',
+f_h:'From the field',f_p:'We visited a rural community and interviewed people about food, activity and obesity, and made an awareness video from it.',
+f_v:'Field visit video',f_b:'Choose the video from your device and play it',f_did:'What we did',
+f_ul:'<li>Interviews with rural families about their eating and activity habits.</li><li>An English awareness video (under 6 minutes).</li><li>Simple printed picture flyers for people who can’t read.</li><li>An English medical poster and an Arabic public poster.</li>',
+st_h:'For medical students',st_b:'Obesity in brief',
+st_ul:'<li><b>Definition:</b> BMI ≥ 30 kg/m² (overweight 25–29.9). Waist-to-height ratio ≥ 0.5 flags central adiposity.</li><li><b>Energy balance:</b> chronic intake &gt; expenditure, shaped by genetics, environment, sleep, stress and drugs (steroids, some antipsychotics).</li><li><b>Hormones:</b> leptin resistance blunts satiety; ghrelin drives hunger; insulin resistance links visceral fat to T2DM.</li><li><b>Visceral fat</b> releases free fatty acids and cytokines (TNF-α, IL-6), causing low-grade inflammation.</li><li><b>Complications:</b> T2DM, hypertension, dyslipidaemia, MASLD, OSA, knee OA, PCOS, GERD, some cancers.</li><li><b>Secondary causes to exclude:</b> hypothyroidism, Cushing’s syndrome, medications.</li><li><b>Management:</b> diet, activity and behaviour first; drugs (e.g. GLP-1 agonists) and bariatric surgery for selected patients.</li>',
+foot:'For awareness only; not a substitute for medical advice. · Badya University · Group B1 · 2026'};
+const AR={};document.querySelectorAll('[data-t]').forEach(e=>AR[e.dataset.t]=e.innerHTML);document.querySelectorAll('[data-tp]').forEach(e=>AR[e.dataset.tp]=e.placeholder);
+const U={
+ cats:[['نحافة','Underweight'],['وزن طبيعي','Healthy weight'],['وزن زيادة','Overweight'],['سمنة درجة أولى','Obesity class I'],['سمنة درجة تانية','Obesity class II'],['سمنة درجة تالتة','Obesity class III']],
+ kg:[' كجم',' kg'],wk:[' أسبوع',' weeks'],lose:['تنزل ','Lose '],gainTo:['تزوّد لحد ','Gain up to '],keep:['حافظ على وزنك','Keep your weight'],high:[' ⚠️ عالية',' ⚠️ high'],enterW:['دخّل الوسط','Enter waist'],bad:['دخّل أرقام صحيحة: الوزن من 25 لـ 300 كجم، الطول من 100 لـ 230 سم، والسن من 18 لـ 100 سنة.','Please enter valid numbers: weight 25–300 kg, height 100–230 cm, age 18–100.'],
+ msgFull:[d=>'لو عايز توصل للوزن الطبيعي كله فالفرق حوالي '+d+' كجم. ابدأ بالهدف الأول، وبعد ما توصله حط هدف جديد.',d=>'To reach a fully healthy weight the gap is about '+d+' kg. Start with the first goal, then set a new one.'],
+ msgLow:['وزنك أقل من الطبيعي. اختار «أزوّد» في النظام الغذائي تحت، ويُفضّل تكشف عند دكتور.','You are underweight. Choose “Gain” in the meal plan below, and it’s best to see a doctor.'],
+ msgOk:['وزنك في المعدل الطبيعي. كمّل حركة وأكل متوازن.','Your weight is healthy. Keep moving and eating a balanced diet.'],
+ kcal:[' سعر',' kcal'],enter:['دخّل وزنك وطولك فوق الأول.','Enter your weight and height above first.'],
+ floor:[f=>'وقفنا عند '+f+' سعر كحد أدنى آمن.',f=>'Capped at '+f+' kcal as a safe minimum.'],
+ loseN:['ناقص 500 سعر في اليوم ≈ نزول نص كيلو في الأسبوع.','500 kcal less per day ≈ ½ kg loss per week.'],
+ gainN:['زيادة 300 سعر في اليوم، والأحسن تكون من بروتين ونشويات صحية.','300 kcal extra per day, ideally from protein and healthy carbs.'],
+ keepN:['نفس احتياجك عشان تحافظ على وزنك.','Same as your needs, to keep your weight.'],
+ up:[p=>'زوّد الكميات المكتوبة بنسبة '+p+'%',p=>'Increase the listed portions by '+p+'%'],down:[p=>'قلّل الكميات المكتوبة بنسبة '+p+'%',p=>'Reduce the listed portions by '+p+'%'],same:['الكميات زي ما هي مكتوبة','Use the portions as listed'],
+ total:['المجموع ≈ ','Total ≈ '],swap:['بدّل الوجبة','Swap meal'],
+ meals:{b:['الفطار','Breakfast'],l:['الغدا','Lunch'],d:['العشا','Dinner'],s:['سناك','Snack']},
+ camOff:['تحليل الصور بالذكاء الاصطناعي بيشتغل من رابط Claude بس. استخدم «ابني طبقك» تحت، بيشتغل في أي مكان 👇','AI photo analysis works only from the Claude link. Use “Build your plate” below — it works anywhere 👇'],
+ camWork:['بنحلل الصورة…','Analysing the photo…'],camNote:['تقدير تقريبي بالذكاء الاصطناعي، مش قياس دقيق.','An approximate AI estimate, not an exact measurement.'],
+ camGrant:['لازم توافق على استخدام Claude عشان التحليل يشتغل.','You need to allow Claude for the analysis to work.'],camRate:['طلبات كتير، استنى دقيقة وجرّب تاني.','Too many requests; wait a minute and try again.'],camErr:['حصلت مشكلة في التحليل، جرّب صورة أوضح.','Something went wrong; try a clearer photo.'],
+ mac:[['بروتين جم','protein g'],['كارب جم','carbs g'],['دهون جم','fat g']],
+ day:['اليوم ','Day '],chDone:['🎉 برافو! كمّلت التحدي كله.','🎉 Well done! You finished the challenge.'],chOf:[d=>'خلّصت '+d+' من ٧ أيام',d=>d+' of 7 days done'],
+ tap:['أسطورة ولا حقيقة؟ دوس','Myth or fact? Tap'],ans:['الرد العلمي','The science'],lang:['English','عربي']};
+
+/* ---------- BMI ---------- */
+function valid(){const w=+$('w').value,h=+$('h').value,a=+$('a').value;let ok=true;[['w',w>=25&&w<=300],['h',h>=100&&h<=230],['a',a>=18&&a<=100]].forEach(([i,g])=>{$(i).setAttribute('aria-invalid',!g);$(i).style.borderColor=g?'':'var(--red)';if(!g)ok=false});return ok}
+function calc(){
+  const w=+$('w').value,h=+$('h').value/100,wa=+$('wa').value;
+  if(!valid()){['rng','goal','dur','whr'].forEach(i=>$(i).textContent='–');$('bmi').textContent='–';$('cat').textContent='';$('pin').style.left='0%';$('msg').textContent=tx(U.bad);$('msg').style.color='var(--redd)';diet();return}
+  $('msg').style.color='';
+  const b=w/(h*h);
+  const lim=[18.5,25,30,35,40,999],col=['#5aa9e6','#1f9d61','#d99a00','#f08a24','#c2183f','#c2183f'];
+  const ci=lim.findIndex(x=>b<x);
+  $('bmi').textContent=n(b,1);$('cat').textContent=tx(U.cats[ci]);$('cat').style.color=col[ci];
+  $('pin').style.left=Math.max(0,Math.min(100,(b-15)/25*100))+'%';
+  const lo=18.5*h*h,hi=24.9*h*h;
+  $('rng').textContent=n(lo)+'–'+n(hi)+tx(U.kg);
+  if(b>=25){
+    const g1=w*.05,g2=w*.1;
+    $('goal').textContent=tx(U.lose)+n(g1)+'–'+n(g2)+tx(U.kg);
+    $('dur').textContent=n(Math.ceil(g1))+'–'+n(Math.ceil(g2/.5))+tx(U.wk);
+    $('msg').textContent=tx(U.msgFull)(n(w-hi));
+  }else{
+    $('goal').textContent=b<18.5?tx(U.gainTo)+n(lo)+tx(U.kg):tx(U.keep);
+    $('dur').textContent='—';
+    $('msg').textContent=b<18.5?tx(U.msgLow):tx(U.msgOk);
+  }
+  if(wa>40){const r=wa/(h*100);$('whr').textContent=n(r,2)+(r>=.5?tx(U.high):' ✓')}else $('whr').textContent=tx(U.enterW);
+  diet();
+}
+['w','h','a','s','wa','act'].forEach(i=>$(i).addEventListener('input',()=>{calc();if(typeof plTot==='function')plTot()}));
+
+/* ---------- Body ---------- */
+const organs=[
+ {x:150,y:58,t:['المخ والنوم','Brain and sleep'],d:['السمنة بتزود خطر انقطاع النفس أثناء النوم، وده بيعمل صداع الصبح ونعاس طول اليوم وتركيز ضعيف. كمان مرتبطة بالاكتئاب وقلة الثقة في النفس.','Obesity raises the risk of sleep apnoea, which causes morning headaches, daytime sleepiness and poor concentration. It is also linked to depression and low self-esteem.']},
+ {x:168,y:160,t:['القلب والضغط','Heart and blood pressure'],d:['القلب بيشتغل أكتر عشان يضخ الدم لجسم أكبر، فالضغط بيعلى. والكوليسترول بيترسب في الشرايين، وده بيزود خطر الجلطات في القلب والمخ.','The heart works harder to pump blood around a bigger body, so blood pressure rises. Cholesterol builds up in arteries, raising the risk of heart attack and stroke.']},
+ {x:122,y:165,t:['الرئة','Lungs'],d:['الدهون حوالين الصدر والبطن بتضغط على الرئة، فبتنهج بسرعة مع أقل مجهود، والربو ممكن يبقى أسوأ.','Fat around the chest and belly presses on the lungs, so you get breathless with little effort, and asthma can get worse.']},
+ {x:128,y:218,t:['الكبد','Liver'],d:['الدهون بتتخزن في الكبد (الكبد الدهني). مع الوقت ممكن يحصل التهاب وتليف. الخبر الحلو: نزول الوزن بيحسن الكبد الدهني بشكل واضح.','Fat is stored in the liver (fatty liver). Over time it can cause inflammation and scarring. The good news: weight loss clearly improves fatty liver.']},
+ {x:172,y:240,t:['البنكرياس والسكر','Pancreas and diabetes'],d:['دهون البطن بتخلي الجسم مقاوم للأنسولين، فالبنكرياس بيتعب والسكر بيعلى. السمنة أهم سبب لمرض السكر من النوع التاني.','Belly fat makes the body resistant to insulin, so the pancreas is overworked and blood sugar rises. Obesity is the main cause of type 2 diabetes.']},
+ {x:114,y:420,t:['الركب والمفاصل','Knees and joints'],d:['كل كيلو زيادة بيحط ضغط مضاعف على الركبة وأنت ماشي، فالخشونة بتيجي بدري. نزول بسيط في الوزن بيقلل ألم الركبة.','Every extra kilo puts several times more load on the knee when walking, so osteoarthritis comes earlier. A small weight loss reduces knee pain.']}];
+let oi=1;
+function bodyRender(){
+  $('orgs').innerHTML=organs.map((o,i)=>`<g class="org${i===oi?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${tx(o.t)}"><circle cx="${o.x}" cy="${o.y}" r="15" fill="#c2183f" stroke="#fff" stroke-width="3"/><circle cx="${o.x}" cy="${o.y}" r="5" fill="#fff"/></g>`).join('');
+  const o=organs[oi];
+  $('organ').innerHTML='<div class="chips">'+organs.map((x,i)=>`<button data-i="${i}" class="${i===oi?'on':''}">${tx(x.t)}</button>`).join('')+`</div><h3>${tx(o.t)}</h3><p style="margin:0">${tx(o.d)}</p>`;
+}
+$('orgs').addEventListener('click',e=>{const g=e.target.closest('.org');if(g){oi=+g.dataset.i;bodyRender()}});
+$('orgs').addEventListener('keydown',e=>{const g=e.target.closest('.org');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();oi=+g.dataset.i;bodyRender()}});
+$('organ').addEventListener('click',e=>{const b=e.target.closest('.chips button');if(b){oi=+b.dataset.i;bodyRender()}});
+
+/* ---------- Diet ---------- */
+const foods={
+ b:[[['فول مدمس كوب بملعقة زيت صغيرة + نص رغيف بلدي + خيار وطماطم','1 cup ful medames with 1 tsp oil + ½ baladi bread + cucumber and tomato'],360],[['بيضتين مسلوقين + نص رغيف بلدي + جبنة قريش 50 جم','2 boiled eggs + ½ baladi bread + 50 g cottage cheese (areesh)'],330],[['زبادي + 4 معالق شوفان + موزة صغيرة','Yoghurt + 4 tbsp oats + 1 small banana'],350],[['2 قرص طعمية + نص رغيف بلدي + سلطة خضرا','2 taameya (falafel) + ½ baladi bread + green salad'],370],[['جبنة قريش 100 جم بالطماطم + نص رغيف + خيار','100 g areesh cheese with tomato + ½ bread + cucumber'],260]],
+ l:[[['صدر فراخ مشوي 150 جم + كوب رز + سلطة خضرا','150 g grilled chicken breast + 1 cup rice + green salad'],500],[['شوربة عدس طبق + نص رغيف بلدي + سلطة','Bowl of lentil soup + ½ baladi bread + salad'],400],[['سمك بلطي مشوي 200 جم + نص كوب رز + سلطة','200 g grilled tilapia + ½ cup rice + salad'],410],[['كشري طبق صغير (من غير تقلية كتير)','Small plate of koshari (go easy on fried onions)'],500],[['خضار مطبوخ طبق (بامية أو فاصوليا) + كوب رز + لحمة مسلوقة 100 جم','Plate of cooked okra or green beans + 1 cup rice + 100 g boiled beef'],600],[['6 صوابع محشي كرنب + زبادي + سلطة','6 stuffed cabbage rolls (mahshi) + yoghurt + salad'],440],[['مكرونة كوب بصلصة طماطم + فراخ 100 جم + سلطة','1 cup pasta in tomato sauce + 100 g chicken + salad'],520]],
+ d:[[['جبنة قريش 100 جم + نص رغيف + خيار وطماطم','100 g areesh cheese + ½ bread + cucumber and tomato'],250],[['أومليت بيضتين بالخضار + شريحة توست أسمر','2-egg vegetable omelette + 1 slice brown toast'],280],[['نص علبة تونة مصفاة + سلطة + نص رغيف','½ can drained tuna + salad + ½ bread'],265],[['زبادي + فاكهة (تفاحة أو برتقالة)','Yoghurt + a fruit (apple or orange)'],180],[['فول كوب صغير + سلطة','Small cup of ful + salad'],230]],
+ s:[[['تفاحة','An apple'],80],[['برتقالة','An orange'],60],[['حفنة سوداني 20 جم','Handful of peanuts (20 g)'],115],[['كوب لبن خالي الدسم','A glass of skimmed milk'],90],[['تمرتين','2 dates'],130],[['كوب خيار وجزر','A cup of cucumber and carrot sticks'],40]]};
+const pick=a=>Math.floor(Math.random()*a.length);
+let goal='lose',plan=null;
+function newPlan(){plan={b:pick(foods.b),l:pick(foods.l),d:pick(foods.d),s:pick(foods.s)}}
+function diet(){
+  if(!plan)newPlan();
+  const w=+$('w').value,h=+$('h').value,a=+$('a').value,m=$('s').value==='m';
+  const tdee=(10*w+6.25*h-5*a+(m?5:-161))*+$('act').value,floor=m?1500:1200;
+  if(!valid()){$('plan').innerHTML='<p class="note">'+tx(U.bad)+'</p>';$('psum').innerHTML='';$('tdee').textContent='–';$('target').textContent='–';$('dnote').textContent='';return}
+  const t=goal==='lose'?Math.max(floor,tdee-500):goal==='gain'?tdee+300:tdee;
+  $('tdee').textContent=n(Math.round(tdee/10)*10)+tx(U.kcal);
+  $('target').textContent=n(Math.round(t/10)*10)+tx(U.kcal);
+  $('dnote').textContent=goal==='lose'?(tdee-500<floor?tx(U.floor)(n(floor)):tx(U.loseN)):goal==='gain'?tx(U.gainN):tx(U.keepN);
+  const base=Object.keys(plan).reduce((s,k)=>s+foods[k][plan[k]][1],0);
+  const f=Math.min(1.8,Math.max(.7,t/base));
+  $('plan').innerHTML=Object.keys(plan).map(k=>{const it=foods[k][plan[k]];return `<div class="meal"><span class="t">${tx(U.meals[k])}</span><span></span><span class="n">${tx(it[0])}</span><span class="k">${n(Math.round(it[1]*f/5)*5)}${tx(U.kcal)}</span><button class="ghost" data-k="${k}">${tx(U.swap)}</button></div>`}).join('');
+  const fl=f>1.05?tx(U.up)(n(Math.round((f-1)*100))):f<.95?tx(U.down)(n(Math.round((1-f)*100))):tx(U.same);
+  $('psum').innerHTML=`<span>${fl}</span><span>${tx(U.total)}${n(Math.round(base*f/10)*10)}${tx(U.kcal)}</span>`;
+}
+$('plan').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,Ls=foods[k];let j=pick(Ls);while(Ls.length>1&&j===plan[k])j=pick(Ls);plan[k]=j;diet()});
+$('regen').addEventListener('click',()=>{newPlan();diet()});
+$('goalseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;goal=b.dataset.g;$('goalseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));diet()});
+
+/* ---------- Plate builder (works offline) ---------- */
+const PL_CATS=[['all',['الكل','All']],['b',['فطار','Breakfast']],['c',['عيش ونشويات','Bread & carbs']],['m',['أطباق وساندوتشات','Dishes & sandwiches']],['p',['لحوم وفراخ وسمك','Meat, chicken & fish']],['v',['خضار وسلطات','Veg & salads']],['s',['حلويات','Sweets']],['d',['مشروبات','Drinks']],['f',['فاكهة','Fruit']],['n',['سناك ومكسرات','Snacks & nuts']]];
+/* [id,cat,emoji,[ar,en],[portion ar,en],kcal,protein g,carbs g,fat g] — approximate values */
+const FOODS=[
+ ['ful','b','🫘',['فول مدمس','Ful medames'],['كوب بمعلقة زيت صغيرة','1 cup, 1 tsp oil'],230,13,30,6],
+ ['taam','b','🧆',['طعمية','Taameya (falafel)'],['قرص','1 piece'],60,2,5,4],
+ ['egg','b','🥚',['بيض مسلوق','Boiled egg'],['بيضة','1 egg'],75,6,1,5],
+ ['fegg','b','🍳',['بيض مقلي','Fried egg'],['بيضة','1 egg'],95,6,1,7],
+ ['omel','b','🍳',['أومليت بالخضار','Vegetable omelette'],['بيضتين','2 eggs'],200,13,4,15],
+ ['shak','b','🍳',['شكشوكة','Shakshuka'],['طاسة صغيرة','small pan'],250,14,10,17],
+ ['bast','b','🍳',['بيض بالبسطرمة','Eggs with basterma'],['بيضتين','2 eggs'],250,15,2,20],
+ ['areesh','b','🧀',['جبنة قريش','Areesh cheese'],['100 جم','100 g'],100,14,3,3],
+ ['white','b','🧀',['جبنة بيضا','White cheese'],['60 جم','60 g'],160,10,2,13],
+ ['romy','b','🧀',['جبنة رومي','Roumy cheese'],['30 جم','30 g'],110,7,0,9],
+ ['halawa','b','🍯',['حلاوة طحينية','Halawa'],['30 جم','30 g'],160,4,15,10],
+ ['honey','b','🍯',['عسل','Honey'],['معلقة كبيرة','1 tbsp'],64,0,17,0],
+ ['jam','b','🍓',['مربى','Jam'],['معلقة كبيرة','1 tbsp'],50,0,13,0],
+ ['yog','b','🥛',['زبادي','Yoghurt'],['علبة','1 pot'],100,6,8,5],
+ ['oats','b','🥣',['شوفان','Oats'],['40 جم','40 g'],150,5,27,3],
+ ['corn','b','🥣',['كورن فليكس باللبن','Cornflakes with milk'],['طبق','1 bowl'],220,7,38,4],
+ ['tahini','b','🥣',['سلطة طحينة','Tahini dip'],['2 معلقة كبيرة','2 tbsp'],180,5,6,16],
+ ['baba','b','🍆',['بابا غنوج','Baba ghanoush'],['نص كوب','½ cup'],120,2,8,9],
+ ['fteer','b','🥐',['فطير مشلتت','Feteer meshaltet'],['ربع فطيرة','¼ pie'],400,7,40,24],
+ ['crois','b','🥐',['كرواسون','Croissant'],['واحدة','1'],230,5,26,12],
+ ['bread','c','🫓',['عيش بلدي','Baladi bread'],['رغيف','1 loaf'],250,9,50,2],
+ ['shami','c','🫓',['عيش شامي','Shami bread'],['رغيف','1 loaf'],165,5,33,1],
+ ['toast','c','🍞',['توست أسمر','Brown toast'],['شريحة','1 slice'],80,4,14,1],
+ ['rice','c','🍚',['رز أبيض','White rice'],['كوب','1 cup'],205,4,45,1],
+ ['riceve','c','🍚',['رز بالشعرية','Rice with vermicelli'],['كوب','1 cup'],240,4,45,5],
+ ['freekeh','c','🌾',['فريك','Freekeh'],['كوب','1 cup'],220,8,45,2],
+ ['pasta','c','🍝',['مكرونة','Pasta'],['كوب','1 cup'],220,8,43,1],
+ ['bech','c','🍝',['مكرونة بشاميل','Macaroni béchamel'],['قطعة','1 piece'],450,18,40,24],
+ ['potb','c','🥔',['بطاطس مسلوقة','Boiled potato'],['حبة كبيرة','1 large'],160,4,37,0],
+ ['sweetp','c','🍠',['بطاطا مشوية','Baked sweet potato'],['حبة متوسطة','1 medium'],180,4,41,0],
+ ['fries','c','🍟',['بطاطس محمرة','French fries'],['طبق','1 plate'],365,4,48,17],
+ ['kosh','m','🍲',['كشري','Koshari'],['طبق متوسط','medium plate'],600,18,105,12],
+ ['molo','m','🥬',['ملوخية','Molokhia'],['طبق','1 bowl'],150,4,10,10],
+ ['mahshi','m','🫑',['محشي','Mahshi'],['صباع','1 roll'],50,1,8,2],
+ ['veg','m','🥘',['خضار مطبوخ (بامية/فاصوليا)','Cooked okra or beans'],['طبق','1 plate'],150,4,15,8],
+ ['okram','m','🥘',['بامية باللحمة','Okra with meat'],['طبق','1 plate'],300,18,15,18],
+ ['lentil','m','🥣',['شوربة عدس','Lentil soup'],['طبق','1 bowl'],230,14,35,4],
+ ['orzo','m','🥣',['شوربة لسان عصفور','Orzo soup'],['طبق','1 bowl'],150,6,22,4],
+ ['bessara','m','🥣',['بصارة','Bessara'],['طبق','1 bowl'],200,10,28,5],
+ ['fatta','m','🍲',['فتة باللحمة','Fatta with meat'],['طبق','1 plate'],700,30,70,32],
+ ['mous','m','🍆',['مسقعة','Mesaqaa'],['طبق','1 plate'],300,5,18,24],
+ ['siniya','m','🥘',['صينية بطاطس بالفراخ','Chicken and potato tray'],['طبق','1 plate'],450,30,30,22],
+ ['saya','m','🐟',['صيادية','Sayadeya'],['طبق','1 plate'],550,35,55,20],
+ ['hawa','m','🥙',['حواوشي','Hawawshi'],['رغيف','1 loaf'],550,25,40,32],
+ ['sfoul','m','🥪',['ساندوتش فول','Ful sandwich'],['ساندوتش','1 sandwich'],300,12,45,8],
+ ['staam','m','🥪',['ساندوتش طعمية','Taameya sandwich'],['ساندوتش','1 sandwich'],350,10,45,15],
+ ['kebda','m','🥪',['ساندوتش كبدة إسكندراني','Alexandrian liver sandwich'],['ساندوتش','1 sandwich'],450,22,40,22],
+ ['sogo','m','🌭',['ساندوتش سجق','Sausage sandwich'],['ساندوتش','1 sandwich'],500,18,40,30],
+ ['shaw','m','🌯',['شاورما فراخ','Chicken shawarma'],['ساندوتش','1 sandwich'],500,30,45,22],
+ ['burger','m','🍔',['برجر','Burger'],['واحد','1'],550,28,40,30],
+ ['pizza','m','🍕',['بيتزا','Pizza'],['قطعة','1 slice'],285,12,36,10],
+ ['fchick','m','🍗',['فراخ مقلية (بروستد)','Fried chicken'],['قطعة','1 piece'],320,22,12,20],
+ ['chq','p','🍗',['فراخ مشوية بالجلد','Grilled chicken, skin on'],['ربع فرخة','¼ chicken'],350,35,0,22],
+ ['breast','p','🍗',['صدر فراخ مشوي','Grilled chicken breast'],['150 جم','150 g'],250,47,0,5],
+ ['panee','p','🍖',['فراخ بانيه','Chicken panée'],['قطعة 100 جم','100 g piece'],280,18,15,16],
+ ['beef','p','🥩',['لحمة مسلوقة','Boiled beef'],['100 جم','100 g'],250,26,0,15],
+ ['kofta','p','🍢',['كفتة مشوية','Grilled kofta'],['100 جم','100 g'],280,18,5,21],
+ ['kebab','p','🍢',['كباب','Kebab'],['100 جم','100 g'],260,26,0,17],
+ ['liver','p','🥩',['كبدة','Beef liver'],['100 جم','100 g'],190,26,5,7],
+ ['gfish','p','🐟',['سمك بلطي مشوي','Grilled tilapia'],['200 جم','200 g'],260,52,0,5],
+ ['ffish','p','🐟',['سمك مقلي','Fried fish'],['200 جم','200 g'],400,40,10,22],
+ ['shrimp','p','🍤',['جمبري مشوي','Grilled shrimp'],['150 جم','150 g'],150,30,1,2],
+ ['tuna','p','🐟',['تونة مصفاة','Drained tuna'],['نص علبة','½ can'],100,22,0,1],
+ ['duck','p','🦆',['بط','Duck'],['ربع بطة','¼ duck'],450,25,0,38],
+ ['pigeon','p','🐦',['حمام محشي','Stuffed pigeon'],['حمامة','1 pigeon'],450,25,35,24],
+ ['salad','v','🥗',['سلطة خضرا','Green salad'],['طبق','1 bowl'],40,1,8,1],
+ ['cuc','v','🥒',['خيار','Cucumber'],['حباية','1'],15,1,3,0],
+ ['tom','v','🍅',['طماطم','Tomato'],['حباية','1'],22,1,5,0],
+ ['carrot','v','🥕',['جزر','Carrot'],['حباية','1'],25,1,6,0],
+ ['pick','v','🥒',['طرشي','Pickles'],['طبق صغير','small dish'],15,0,3,0],
+ ['saute','v','🥦',['خضار سوتيه','Sautéed vegetables'],['طبق','1 plate'],100,3,12,5],
+ ['spin','v','🥬',['سبانخ مطبوخة','Cooked spinach'],['طبق','1 plate'],120,5,8,8],
+ ['basb','s','🍰',['بسبوسة','Basbousa'],['قطعة','1 piece'],250,3,40,9],
+ ['kona','s','🍯',['كنافة','Kunafa'],['قطعة','1 piece'],300,5,38,15],
+ ['qata','s','🥟',['قطايف','Qatayef'],['قطعتين','2 pieces'],300,5,40,14],
+ ['omali','s','🥧',['أم علي','Om Ali'],['طبق','1 bowl'],450,9,50,24],
+ ['roz','s','🍮',['أرز بلبن','Rice pudding'],['طبق','1 bowl'],220,6,38,5],
+ ['mahal','s','🍮',['مهلبية','Mahalabia'],['طبق','1 bowl'],200,6,34,5],
+ ['balah','s','🍩',['بلح الشام','Balah el-sham'],['3 قطع','3 pieces'],250,3,30,13],
+ ['zalab','s','🍩',['زلابية','Zalabya'],['6 قطع','6 pieces'],220,3,28,11],
+ ['ice','s','🍨',['آيس كريم','Ice cream'],['بولة','1 scoop'],140,2,16,7],
+ ['choc','s','🍫',['شوكولاتة','Chocolate'],['لوح صغير','small bar'],230,3,25,13],
+ ['cake','s','🍰',['كيكة','Cake'],['قطعة','1 slice'],300,4,42,13],
+ ['ghor','s','🍪',['غريبة','Ghorayeba'],['قطعة','1 piece'],120,1,13,7],
+ ['tea','d','🍵',['شاي بمعلقتين سكر','Tea with 2 tsp sugar'],['كوباية','1 cup'],32,0,8,0],
+ ['tea0','d','🍵',['شاي من غير سكر','Unsweetened tea'],['كوباية','1 cup'],2,0,0,0],
+ ['coffee','d','☕',['قهوة تركي مظبوط','Turkish coffee, medium sugar'],['فنجان','1 cup'],40,0,9,0],
+ ['latte','d','☕',['نسكافيه باللبن','Instant coffee with milk'],['كوباية','1 mug'],120,4,15,4],
+ ['soda','d','🥤',['حاجة ساقعة','Soft drink'],['كانز','1 can'],140,0,35,0],
+ ['juice','d','🥭',['عصير مانجو','Mango juice'],['كوب','1 glass'],130,1,32,0],
+ ['cane','d','🥤',['عصير قصب','Sugarcane juice'],['كوب','1 glass'],180,0,45,0],
+ ['sobia','d','🥛',['سوبيا','Sobia'],['كوب','1 glass'],200,3,40,3],
+ ['karka','d','🌺',['كركديه بالسكر','Sweetened hibiscus'],['كوب','1 glass'],100,0,25,0],
+ ['sahlab','d','☕',['سحلب','Sahlab'],['كوباية','1 mug'],250,7,40,7],
+ ['milk','d','🥛',['لبن كامل الدسم','Whole milk'],['كوب','1 glass'],150,8,12,8],
+ ['water','d','💧',['مية','Water'],['كوباية','1 glass'],0,0,0,0],
+ ['apple','f','🍎',['تفاحة','Apple'],['واحدة','1'],80,0,21,0],
+ ['banana','f','🍌',['موزة','Banana'],['واحدة','1'],105,1,27,0],
+ ['orange','f','🍊',['برتقالة','Orange'],['واحدة','1'],60,1,15,0],
+ ['guava','f','🍐',['جوافة','Guava'],['واحدة','1'],70,3,14,1],
+ ['mango','f','🥭',['مانجة','Mango'],['واحدة','1'],150,2,37,1],
+ ['melon','f','🍉',['بطيخ','Watermelon'],['شريحة','1 slice'],85,2,21,0],
+ ['grape','f','🍇',['عنب','Grapes'],['كوب','1 cup'],100,1,27,0],
+ ['straw','f','🍓',['فراولة','Strawberries'],['كوب','1 cup'],50,1,12,0],
+ ['dates','f','🌴',['بلح','Dates'],['3 حبات','3 dates'],200,2,53,0],
+ ['nuts','n','🥜',['سوداني','Peanuts'],['حفنة 20 جم','handful, 20 g'],115,5,3,10],
+ ['seeds','n','🌻',['لب','Sunflower seeds'],['حفنة 30 جم','handful, 30 g'],170,7,5,14],
+ ['almond','n','🌰',['لوز','Almonds'],['20 حباية','20 nuts'],140,5,5,12],
+ ['pop','n','🍿',['فشار بيتي','Home popcorn'],['3 كوبايات','3 cups'],95,3,19,1],
+ ['chips','n','🥔',['شيبسي','Crisps'],['كيس صغير','small bag'],160,2,15,10],
+ ['bisc','n','🍪',['بسكويت','Biscuits'],['3 قطع','3 pieces'],140,2,20,6]];
+const SWAPS={fries:['بطاطس مسلوقة أو في الفرن بدل المحمرة توفّر حوالي 200 سعر.','Boiled or oven potatoes instead of fries save about 200 kcal.'],ffish:['السمك المشوي بدل المقلي يوفّر حوالي 140 سعر.','Grilled fish instead of fried saves about 140 kcal.'],panee:['صدر فراخ مشوي بدل البانيه: بروتين أكتر ودهون أقل.','Grilled breast instead of panée: more protein, less fat.'],soda:['كوباية مية أو صودا من غير سكر بدل الكانز توفّر 140 سعر.','Water or a sugar-free drink instead of a can saves 140 kcal.'],juice:['كُل الفاكهة نفسها بدل العصير، فيها ألياف وبتشبّع أكتر.','Eat the whole fruit instead of juice — more fibre, more filling.'],kona:['تفاحة أو بلحتين بدل الكنافة توفّر أكتر من 150 سعر.','An apple or two dates instead of kunafa saves over 150 kcal.'],basb:['قطعة صغيرة أو فاكهة بدل البسبوسة.','A small piece or fruit instead of basbousa.'],kosh:['طبق كشري صغير مع سلطة، وقلّل البصل المحمّر.','A small koshari plate with salad, and go easy on fried onions.'],fegg:['البيض المسلوق بدل المقلي يوفّر الزيت.','Boiled eggs instead of fried save the oil.'],fteer:['الفطير غني بالسمنة، خليه مرة في الأسبوع وخد ربع بس.','Feteer is rich in ghee; keep it weekly and stick to a quarter.'],tea:['قلّل السكر في الشاي لمعلقة واحدة وبعدين نص.','Cut tea sugar to one teaspoon, then half.'],chips:['حفنة سوداني أو فشار بيتي بدل الشيبسي.','A handful of peanuts or home popcorn instead of crisps.'],chq:['شيل جلد الفرخة يوفّر حوالي 100 سعر.','Removing the chicken skin saves about 100 kcal.'],bread:['نص رغيف بدل رغيف كامل يوفّر 125 سعر.','Half a loaf instead of a whole saves 125 kcal.']};
+const PLU={meal:['طبقك','Your plate'],empty:['دوس + على أي أكلة عشان تضيفها لطبقك.','Tap + on any food to add it to your plate.'],of:[p=>`≈ ${p}% من احتياجك اليومي`,p=>`≈ ${p}% of your daily needs`],mac:[['بروتين','Protein'],['كارب','Carbs'],['دهون','Fat']],sw:['💡 بديل أخف','💡 Lighter swap'],clear:['فضّي الطبق','Clear plate'],none:['مفيش أكلة بالاسم ده.','No food matches that.']};
+let plCat='all',plQ='';const qty={};
+function plNeed(){const w=+$('w').value,h=+$('h').value,a=+$('a').value,m=$('s').value==='m';if(!(w>=25&&h>=100&&a>=18))return 2000;return (10*w+6.25*h-5*a+(m?5:-161))*+$('act').value}
+function plTabs(){$('pltabs').innerHTML=PL_CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===plCat?'on':''}">${tx(c[1])}</button>`).join('')}
+function plTiles(){
+  const q=norm(plQ);const list=FOODS.filter(f=>(plCat==='all'||f[1]===plCat)&&(!q||norm(f[3][0]+' '+f[3][1]).includes(q)));
+  $('tiles').innerHTML=list.length?list.map(f=>{const c=qty[f[0]]||0;return `<div class="tile${c?' sel':''}" data-add="${f[0]}" role="button" tabindex="0"><span class="em" aria-hidden="true">${f[2]}</span><b>${tx(f[3])}</b><span class="por">${tx(f[4])}</span><span class="kc">${n(f[5])}${tx(U.kcal)}</span><span class="por">${tx(PLU.mac[0])} ${n(f[6])} · ${tx(PLU.mac[1])} ${n(f[7])} · ${tx(PLU.mac[2])} ${n(f[8])} ${A()?'جم':'g'}</span><div class="qty"><button type="button" class="minus" data-m="${f[0]}" aria-label="-">−</button><span>${n(c)}</span><button type="button" data-p="${f[0]}" aria-label="+">+</button></div></div>`}).join(''):`<p>${tx(PLU.none)}</p>`;
+}
+function plTot(){
+  const it=FOODS.filter(f=>qty[f[0]]);let k=0,p=0,c=0,fa=0;it.forEach(f=>{const x=qty[f[0]];k+=f[5]*x;p+=f[6]*x;c+=f[7]*x;fa+=f[8]*x});
+  if(!it.length){$('ptot').innerHTML=`<b>${tx(PLU.meal)}</b><p class="note">${tx(PLU.empty)}</p>`;return}
+  const pct=Math.round(k/plNeed()*100);
+  const sw=it.filter(f=>SWAPS[f[0]]).sort((a,b)=>b[5]*qty[b[0]]-a[5]*qty[a[0]]).slice(0,2);
+  $('ptot').innerHTML=`<b>${tx(PLU.meal)}</b><div class="big">${n(k)}${tx(U.kcal)}</div><div class="pbar"><i style="width:${Math.min(100,pct)}%"></i></div><div class="note">${tx(PLU.of)(n(pct))}</div>
+  <div class="macros">${[p,c,fa].map((v,i)=>`<div><b>${n(v)}</b>${tx(PLU.mac[i])} ${A()?'جم':'g'}</div>`).join('')}</div>
+  <ul class="plist">${it.map(f=>`<li><span>${f[2]} ${tx(f[3])} × ${n(qty[f[0]])}</span><span>${n(f[5]*qty[f[0]])}</span></li>`).join('')}</ul>
+  ${sw.map(f=>`<div class="swap"><b>${tx(PLU.sw)}:</b> ${tx(SWAPS[f[0]])}</div>`).join('')}
+  <p style="margin:12px 0 0"><button type="button" class="ghost" id="plclr">${tx(PLU.clear)}</button></p>`;
+}
+function plR(){plTabs();plTiles();plTot()}
+function plAdd(id){qty[id]=Math.min(20,(qty[id]||0)+1);plTiles();plTot()}
+$('tiles').addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();plAdd(t.dataset.add)}});
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const t=e.target.closest('.tile');if(t)plAdd(t.dataset.add);return}const id=b.dataset.p||b.dataset.m;if(b.dataset.p)qty[id]=Math.min(20,(qty[id]||0)+1);else qty[id]=Math.max(0,(qty[id]||0)-1);plTiles();plTot()});
+$('pltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;plCat=b.dataset.c;plTabs();plTiles()});
+$('plq').addEventListener('input',e=>{plQ=e.target.value;plTiles()});
+$('ptot').addEventListener('click',e=>{if(e.target.id==='plclr'){for(const k in qty)delete qty[k];plTiles();plTot()}});
+
+/* ---------- Exercise ---------- */
+const ico={walk:'<circle cx="32" cy="10" r="6"/><path d="M32 18 L30 36 L22 54 M30 36 L40 54 M31 24 L20 32 M31 24 L42 30"/>',chair:'<circle cx="28" cy="10" r="6"/><path d="M28 18 L28 36 L44 36 L44 54 M18 24 L28 26 L40 22 M14 36 L14 58 M14 40 L36 40"/>',arm:'<circle cx="32" cy="10" r="6"/><path d="M32 18 L32 40 L24 58 M32 40 L40 58 M32 24 L14 16 M32 24 L50 16"/>',squat:'<circle cx="30" cy="12" r="6"/><path d="M30 20 L26 36 L40 40 L36 56 M26 36 L18 50 M28 26 L46 26"/>',wall:'<circle cx="24" cy="12" r="6"/><path d="M50 4 L50 60 M26 20 L30 40 L26 58 M28 26 L48 22"/>',stairs:'<circle cx="26" cy="10" r="6"/><path d="M26 18 L26 36 L36 44 L36 56 M26 36 L18 50 M6 60 H22 V48 H38 V36 H58"/>',bike:'<circle cx="16" cy="46" r="10"/><circle cx="48" cy="46" r="10"/><path d="M16 46 L28 28 L44 28 L48 46 M28 28 L32 46 M38 14 L44 28"/>'};
+const lv=[
+ [['walk',['المشي','Walking'],['امشي بخطوة مريحة تقدر تتكلم وانت ماشي.','Walk at a comfortable pace where you can still talk.'],['10–15 دقيقة يومياً، وزوّد 5 دقايق كل أسبوع','10–15 min daily; add 5 min each week']],['arm',['دواير الدراع','Arm circles'],['افرد دراعاتك وارسم دواير صغيرة لقدام ولورا.','Stretch your arms out and draw small circles forwards and backwards.'],['3 مرات × 20 ثانية','3 × 20 seconds']],['wall',['الضغط على الحيطة','Wall push-ups'],['اسند إيدك على الحيطة واثني كوعك وارجع.','Hands on the wall, bend your elbows and push back.'],['2 × 8 مرات','2 × 8 reps']],['chair',['القعدة والقومة من الكرسي','Sit-to-stand'],['اقعد على كرسي وقوم من غير ما تسند بإيدك.','Sit on a chair and stand up without using your hands.'],['2 × 8 مرات','2 × 8 reps']]],
+ [['chair',['رفع الرجل وانت قاعد','Seated leg raises'],['اقعد مفرود وارفع رجل واحدة لحد ما تتفرد، وثبّت 3 ثواني.','Sit tall, straighten one leg and hold for 3 seconds.'],['2 × 10 لكل رجل','2 × 10 each leg']],['arm',['تمارين دراع بزجاجة مية','Water-bottle curls'],['امسك زجاجة مية في كل إيد واثني كوعك لفوق.','Hold a water bottle in each hand and bend your elbows up.'],['2 × 12 مرة','2 × 12 reps']],['bike',['العجلة الثابتة','Stationary bike'],['مفيش ضغط على الركبة. سرعة هادية.','No impact on the knees. Easy pace.'],['15–20 دقيقة','15–20 min']],['walk',['المشي في المية أو السباحة','Water walking or swimming'],['المية بتشيل وزنك فالمفاصل ترتاح.','Water carries your weight, so your joints rest.'],['20 دقيقة، 3 مرات في الأسبوع','20 min, 3 times a week']]],
+ [['squat',['سكوات على الكرسي','Chair squats'],['انزل كأنك هتقعد على الكرسي وارجع قبل ما تلمسه.','Lower as if to sit, and rise before touching the chair.'],['3 × 10 مرات','3 × 10 reps']],['wall',['بلانك على الحيطة أو الترابيزة','Wall or table plank'],['جسمك مفرود وبطنك مشدودة.','Body straight, tummy tight.'],['3 × 20 ثانية','3 × 20 seconds']],['stairs',['طلوع السلم','Stair climbing'],['اطلع دور أو دورين براحتك.','Climb one or two floors at your own pace.'],['5 دقايق','5 min']],['arm',['نط من غير حبل','Rope-less skipping'],['حرّك إيدك ورجلك كأنك بتنط حبل بنطة خفيفة.','Move as if skipping rope, with light hops.'],['3 × 30 ثانية','3 × 30 seconds']]],
+ [['walk',['المشي السريع','Brisk walking'],['سرعة تخليك تتكلم بصعوبة شوية.','A pace where talking gets a little hard.'],['30 دقيقة، 5 أيام في الأسبوع','30 min, 5 days a week']],['squat',['سكوات','Squats'],['من غير كرسي، ضهرك مفرود.','No chair, back straight.'],['3 × 15 مرة','3 × 15 reps']],['stairs',['السلم فترات','Stair intervals'],['دقيقة طلوع ودقيقة راحة.','1 min climbing, 1 min rest.'],['6 مرات','6 rounds']],['bike',['عجلة أو جري خفيف','Cycling or light jogging'],['زوّد المدة بالتدريج.','Build up the time gradually.'],['20–30 دقيقة','20–30 min']]]];
+let li=0;
+function ex(){$('ex').innerHTML=lv[li].map(e=>`<div class="card"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[e[0]]}</svg><h3 style="margin:0">${tx(e[1])}</h3><span>${tx(e[2])}</span><span class="dose">${tx(e[3])}</span></div>`).join('')}
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;li=+b.dataset.l;$('lvl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));ex()});
+
+/* ---------- Challenge ---------- */
+const ch=[['اشرب 8 كوبايات مية','Drink 8 glasses of water'],['امشي 15 دقيقة','Walk for 15 minutes'],['بدّل الحاجة الساقعة بمية','Swap soft drinks for water'],['كُل طبق سلطة مع الغدا','Eat a salad with lunch'],['نام 7 ساعات','Sleep 7 hours'],['اطلع السلم بدل الأسانسير','Take the stairs, not the lift'],['كُل عشا خفيف قبل النوم بساعتين','Light dinner 2 hours before bed']];
+let done=[];try{done=JSON.parse(localStorage.getItem('b1-ch')||'[]')}catch(e){}
+function chal(){
+  $('days').innerHTML=ch.map((c,i)=>`<button class="day${done.includes(i)?' done':''}" data-i="${i}" aria-pressed="${done.includes(i)}"><b>${tx(U.day)}${n(i+1)} ${done.includes(i)?'✓':''}</b><span>${tx(c)}</span></button>`).join('');
+  $('pbar').style.width=done.length/7*100+'%';
+  $('ptxt').textContent=done.length===7?tx(U.chDone):tx(U.chOf)(n(done.length));
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const i=+b.dataset.i;done=done.includes(i)?done.filter(x=>x!==i):[...done,i];try{localStorage.setItem('b1-ch',JSON.stringify(done))}catch(e){}chal()});
+
+/* ---------- Myths ---------- */
+const myths=[[['الأكل بالليل بس هو اللي بيتخّن','Only eating at night makes you fat'],['أسطورة. المهم مجموع السعرات في اليوم كله. بس العشا التقيل قبل النوم ممكن يتعب المعدة ويخليك تاكل أكتر.','Myth. What matters is your total calories for the whole day. But a heavy late dinner can upset your stomach and make you eat more.']],[['السمنة وراثة ومفيش منها فايدة','Obesity is genetic, so nothing helps'],['أسطورة. الوراثة بتزود الاستعداد، لكن الأكل والحركة والنوم بيفرقوا جداً.','Myth. Genes raise the risk, but food, activity and sleep make a big difference.']],[['العيش الأسمر مبيتخنش','Brown bread doesn’t make you gain weight'],['أسطورة. سعراته قريبة من العادي، بس فيه ألياف أكتر فبيشبّع أكتر. الكمية هي اللي بتفرق.','Myth. Its calories are close to white bread, but more fibre keeps you fuller. The amount is what counts.']],[['نزول 5% من وزنك بيفرق في صحتك','Losing 5% of your weight improves your health'],['حقيقة. النسبة دي بتحسن السكر والضغط والكوليسترول بشكل واضح.','Fact. That much clearly improves blood sugar, blood pressure and cholesterol.']],[['الرجيم القاسي أسرع طريقة','Crash diets are the fastest way'],['أسطورة. الوزن بينزل بسرعة ويرجع بسرعة، وبتخسر عضل. النزول البطيء بيستمر.','Myth. Weight drops fast and comes back fast, and you lose muscle. Slow loss lasts.']],[['الطفل التخين صحته كويسة','A chubby child is a healthy child'],['أسطورة. سمنة الأطفال بتكمّل معاهم لما يكبروا وبتجيب سكر وضغط بدري.','Myth. Childhood obesity often continues into adulthood and brings early diabetes and high blood pressure.']]];
+const open=new Set();
+function mythR(){$('mythList').innerHTML=myths.map((m,i)=>{const o=open.has(i);return `<button class="myth${o?' open':''}" data-i="${i}" aria-expanded="${o}"><span class="lab">${tx(o?U.ans:U.tap)}</span><span class="q">${tx(m[0])}</span>${o?`<span>${tx(m[1])}</span>`:''}</button>`}).join('')}
+$('mythList').addEventListener('click',e=>{const b=e.target.closest('.myth');if(!b)return;const i=+b.dataset.i;open.has(i)?open.delete(i):open.add(i);mythR()});
+
+/* ---------- Field video ---------- */
+$('vbtn').addEventListener('click',()=>$('vfile').click());
+$('vfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const v=document.createElement('video');v.controls=true;v.src=URL.createObjectURL(f);$('vid').innerHTML='';$('vid').appendChild(v)});
+
+/* ---------- MCQ ---------- */
+const mcq=[
+ [['راجل عنده 40 سنة، وزنه 95 كجم وطوله 1.75 م. تصنيف الـ BMI بتاعه:','A 40-year-old man weighs 95 kg and is 1.75 m tall. His BMI category is:'],[['طبيعي','Normal'],['وزن زيادة','Overweight'],['سمنة درجة أولى','Obesity class I'],['سمنة درجة تانية','Obesity class II']],2,['95 ÷ 1.75² ≈ 31 كجم/م²، يعني درجة أولى (30–34.9).','95 / 1.75² ≈ 31.0 kg/m² → class I (30–34.9).']],
+ [['أنهي هرمون بيدّي إشارة الشبع، وبيبقى عالي بس مش شغال كويس في السمنة؟','Which hormone signals satiety and is often high but ineffective in obesity?'],[['Ghrelin','Ghrelin'],['Leptin','Leptin'],['Glucagon','Glucagon'],['Cortisol','Cortisol']],1,['اللبتين بيطلع من الخلايا الدهنية ويدّي إحساس بالشبع، وفي السمنة بيحصل مقاومة ليه.','Leptin from adipocytes signals satiety; obesity shows leptin resistance.']],
+ [['أنهي نوع دهون أكتر ارتباطاً بمقاومة الأنسولين؟','Which fat depot is most strongly linked to insulin resistance?'],[['دهون تحت الجلد في الأرداف','Subcutaneous gluteal fat'],['الدهون الحشوية في البطن','Visceral abdominal fat'],['الدهون البنية','Brown fat'],['الدهون جوه العضلات','Intramuscular fat']],1,['الدهون الحشوية بتصب أحماض دهنية حرة في الكبد عن طريق الوريد البابي.','Visceral fat drains free fatty acids to the liver via the portal vein.']],
+ [['زيادة وزن جديدة مع تعب وعدم تحمل البرد. أنهي سبب هرموني لازم تستبعده؟','New weight gain with fatigue and cold intolerance: which endocrine cause should be excluded?'],[['Hyperthyroidism','Hyperthyroidism'],['Hypothyroidism','Hypothyroidism'],['Addison disease','Addison disease'],['Pheochromocytoma','Pheochromocytoma']],1,['قصور الغدة الدرقية بيعمل زيادة وزن وتعب وعدم تحمل للبرد.','Hypothyroidism causes weight gain, fatigue and cold intolerance.']],
+ [['أول هدف لنزول الوزن له فايدة طبية واضحة هو:','A clinically meaningful initial weight-loss target is:'],[['1–2%','1–2%'],['5–10%','5–10%'],['25%','25%'],['الوصول لـ BMI 22','Reaching BMI 22']],1,['نزول 5–10% بيحسن السكر والضغط والدهون.','5–10% loss improves glycaemia, BP and lipids.']]];
+const ansd={};
+function mcqR(){
+  $('mcq').innerHTML='<h3>'+(A()?'أسئلة MCQ سريعة':'Quick MCQs')+'</h3>'+mcq.map((q,i)=>{const a=ansd[i];return `<div class="qq" data-i="${i}"><p>${i+1}. ${tx(q[0])}</p>${q[1].map((o,j)=>`<button class="opt${a!==undefined&&j===q[2]?' right':''}${a===j&&j!==q[2]?' wrong':''}" data-j="${j}">${tx(o)}</button>`).join('')}${a!==undefined?`<div class="exp">${tx(q[3])}</div>`:''}</div>`}).join('');
+}
+$('mcq').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.closest('.qq').dataset.i;if(ansd[i]!==undefined)return;ansd[i]=+b.dataset.j;mcqR()});
+
+/* ---------- FAQ ---------- */
+const faq=[
+ [['هو شرب المية السخنة بالليمون على الريق بيحرق الدهون؟','Does warm lemon water on an empty stomach burn fat?'],['لا. هي مشروب كويس ومفيهوش سعرات تقريباً، بس مفيش أي مشروب بيحرق الدهون لوحده. اللي بيفرق هو مجموع أكلك وحركتك.','No. It’s a fine, almost calorie-free drink, but no drink burns fat by itself. Your overall eating and activity are what count.']],
+ [['الكمون والحلبة والشاي الأخضر بيخسّوا؟','Do cumin, fenugreek or green tea cause weight loss?'],['تأثيرهم ضعيف جداً لو موجود أصلاً. ممكن يبقوا بديل حلو للحاجة الساقعة والعصير، لكن مش علاج للسمنة. وخلي بالك من «خلطات التخسيس» المجهولة.','Their effect is tiny, if any. They can be a nice swap for soft drinks and juice, but they don’t treat obesity. Be careful with unknown “slimming mixes”.']],
+ [['حبوب التخسيس اللي بتتباع أونلاين آمنة؟','Are slimming pills sold online safe?'],['غالباً لأ. فيه منتجات اتضبط فيها مواد ممنوعة بتأثر على القلب والضغط. أي دوا للتخسيس لازم يكون بروشتة ومتابعة دكتور.','Often not. Some have been found to contain banned substances that affect the heart and blood pressure. Any weight-loss medicine should be prescribed and followed by a doctor.']],
+ [['ينفع آخد حقن التخسيس زي صاحبتي من غير دكتور؟','Can I take weight-loss injections like my friend did, without a doctor?'],['لأ. الحقن دي أدوية بروشتة ليها جرعات وأعراض جانبية (زي الترجيع ومشاكل المرارة والبنكرياس)، ومش مناسبة لكل الناس. الدكتور هو اللي يقرر.','No. These are prescription medicines with doses and side effects (like vomiting and gallbladder or pancreas problems), and they don’t suit everyone. A doctor should decide.']],
+ [['لازم أبطّل العيش والرز خالص عشان أخس؟','Do I have to stop bread and rice completely to lose weight?'],['لأ. قلّل الكمية: نص رغيف بدل رغيفين، وكوب رز بدل طبق كبير. والعيش البلدي والرز جزء طبيعي من أكلنا، والمهم التوازن مع الخضار والبروتين.','No. Cut the amount: half a loaf instead of two, a cup of rice instead of a big plate. Bread and rice are a normal part of our food; balance them with vegetables and protein.']],
+ [['أنا باكل قليل جداً وبرضه بتخن، ليه؟','I eat very little and still gain weight. Why?'],['أسباب شائعة: سعرات مش واخدين بالنا منها (السكر في الشاي، العصير، الزيت في الطبيخ، اللقمة من هنا وهناك)، وقلة النوم والحركة. وأحياناً سبب طبي زي الغدة الدرقية أو بعض الأدوية، فيستاهل تكشف.','Common reasons: calories we don’t notice (sugar in tea, juice, cooking oil, small bites here and there), plus little sleep and activity. Sometimes a medical cause such as thyroid problems or some medicines, so a check-up is worth it.']],
+ [['كام معلقة سكر في الشاي ممكن تفرق؟','Can a few spoons of sugar in tea really matter?'],['أيوه. 3 كوبايات شاي في اليوم بمعلقتين سكر في كل كوباية ≈ 200 سعر زيادة كل يوم، يعني حوالي 9 كيلو في السنة لو مفيش تعويض. قلّلها بالتدريج.','Yes. 3 cups a day with 2 teaspoons each ≈ 200 extra kcal daily — roughly 9 kg a year if nothing balances it. Cut down gradually.']],
+ [['صيام رمضان بيخسّ؟','Does fasting in Ramadan help weight loss?'],['ممكن، بس كتير من الناس بتزيد في رمضان بسبب الحلويات والعزومات والأكل الكتير بعد الفطار. افطر على تمر ومية وشوربة، وقلّل الكنافة والقطايف، واتحرك بعد الفطار.','It can, but many people gain weight in Ramadan because of sweets, big gatherings and overeating at iftar. Break the fast with dates, water and soup, cut down on kunafa and qatayef, and walk after iftar.']],
+ [['«الطفل المليان صحته حلوة» و«الست لازم تبقى مليانة» — صح؟','“A chubby child is healthy” and “a woman should be full-figured” — true?'],['لأ. دي أفكار منتشرة بس مش علمية. السمنة عند الأطفال بتكمّل معاهم وبتجيب السكر والضغط بدري، وعند الكبار بتزود خطر أمراض القلب والسكر.','No. These ideas are common but not scientific. Childhood obesity often continues into adulthood and brings early diabetes and high blood pressure; in adults it raises the risk of heart disease and diabetes.']],
+ [['الأكل الصحي غالي ومش في إيدنا؟','Isn’t healthy food expensive?'],['مش لازم. الفول والعدس والبيض والخضار والفاكهة اللي في موسمها من أرخص الأكل وأصحه. الغالي غالباً هو الأكل الجاهز والحاجة الساقعة والحلويات.','Not necessarily. Ful, lentils, eggs and seasonal vegetables and fruit are among the cheapest and healthiest foods. The expensive things are usually fast food, soft drinks and sweets.']],
+ [['عملية التكميم حل سحري؟','Is a sleeve gastrectomy a magic fix?'],['لأ. هي علاج فعّال لحالات السمنة الشديدة اللي الدكتور يحددها، لكن ليها مخاطر ومحتاجة التزام بالأكل والمتابعة طول العمر، وإلا الوزن ممكن يرجع.','No. It’s an effective treatment for severe obesity in patients a doctor selects, but it has risks and needs lifelong eating changes and follow-up, or the weight can come back.']],
+ [['الرياضة بتفتح النفس فهتخليني آكل أكتر؟','Won’t exercise make me hungrier so I eat more?'],['ممكن تحس بجوع بسيط، بس الحركة المنتظمة بتساعد الجسم يظبط الشهية والسكر. اشرب مية وكُل سناك خفيف زي فاكهة بعد التمرين.','You may feel a bit hungrier, but regular activity helps your body regulate appetite and blood sugar. Drink water and have a light snack like fruit after exercise.']]];
+function faqR(){$('faqList').innerHTML=faq.map(f=>`<details><summary>${tx(f[0])}</summary><p class="ans">${tx(f[1])}</p></details>`).join('')}
+
+/* ---------- Pages ---------- */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||'home';
+  let pg=$('pg-'+h)?h:'',tgt=null;
+  if(!pg){const el=document.getElementById(h);const pe=el&&el.closest('.page');pg=pe?pe.id.slice(3):'home';tgt=pe?el:null}
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+pg));
+  document.querySelectorAll('nav a[data-pg]').forEach(a=>{a.classList.toggle('on',a.dataset.pg===pg);if(a.dataset.pg===pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(tgt)tgt.scrollIntoView();else window.scrollTo(0,0);
+  if(pg==='alex')greet();
+}
+addEventListener('hashchange',route);
+
+/* ---------- Alex ---------- */
+const AX={
+ hi:['أهلاً وسهلاً بيك! 👋 أنا أليكس، مساعدك الذكي في موقع «وزنك صحتك». اسألني أي حاجة عن السمنة، الأكل الصحي، الرجيم أو الرياضة، اكتبلي سؤالك.','Hello and welcome! 👋 I’m Alex, your smart assistant on “Your weight, your health”. Ask me anything about obesity, healthy eating, dieting or exercise — just type.'],
+ off:['أليكس محتاج يتفتح من رابط الموقع على Claude عشان يرد.','Alex needs the site opened from its Claude link to reply.'],
+ err:['حصلت مشكلة، جرّب تاني كمان شوية.','Something went wrong; please try again shortly.'],rate:['أسئلة كتير ورا بعض، استنى دقيقة.','Too many questions in a row; wait a minute.'],grant:['لازم توافق على استخدام Claude عشان أليكس يرد.','You need to allow Claude for Alex to reply.'],
+ say:['🔊 اسمع تاني','🔊 Play again'],
+ st:{idle:['جاهز، اكتب أو دوس على المايك','Ready — type or tap the mic'],listen:['أليكس بيسمعك…','Alex is listening…'],think:['أليكس بيفكّر…','Alex is thinking…'],speak:['أليكس بيتكلم…','Alex is speaking…'],turn:['دورك! دوس على المايك واتكلم','Your turn! Tap the mic and talk'],type:['اكتب سؤالك تحت','Type your question below']},
+ sugg:[['إزاي أخس من غير رجيم قاسي؟','How can I lose weight without a crash diet?'],['إيه أحسن فطار مصري للتخسيس؟','What’s a good Egyptian breakfast for weight loss?'],['هل الكشري بيتخّن؟','Is koshari fattening?'],['أبدأ رياضة إزاي وركبتي بتوجعني؟','How do I start exercising with knee pain?'],['إيه علاقة السمنة بالسكر؟','How is obesity linked to diabetes?'],['احسبلي وزني المثالي','Work out my healthy weight']]};
+const SYS0=0;const SYS=`You are "Alex", a warm, upbeat anime-style virtual doctor assistant on an obesity awareness website made by medical students (Badya University, Group B1) for the Egyptian public and medical students.
+Your knowledge: obesity definition and BMI classes (underweight <18.5, healthy 18.5–24.9, overweight 25–29.9, obesity class I 30–34.9, class II 35–39.9, class III ≥40), waist-to-height ratio ≥0.5 as a risk sign, causes (energy balance, genetics, sleep, stress, sedentary life, sugary drinks, some medicines, hypothyroidism, Cushing's), complications (type 2 diabetes, hypertension, heart disease, stroke, fatty liver, sleep apnoea, knee osteoarthritis, PCOS, reflux, some cancers, depression), that losing 5–10% of body weight brings real health benefits, safe loss of 0.5–1 kg per week via about a 500 kcal daily deficit, 150 minutes of moderate activity weekly, joint-friendly exercise, Egyptian foods and their approximate calories (ful, taameya, koshari, mahshi, baladi bread, rice, tea with sugar, Ramadan habits), common Egyptian myths, and that weight-loss medicines and surgery are decided by doctors.
+Rules: Reply in the same language as the user's latest message; for Arabic use simple, friendly Egyptian dialect. Your reply will be read aloud, so keep it short and conversational: 2–4 sentences, under 70 words, plain text with no markdown, lists, emojis or symbols. Be accurate and practical. Do not diagnose and do not give medicine names with doses; suggest a doctor for symptoms, medicines, pregnancy, children or chronic disease. For an emergency (chest pain, fainting, trouble breathing) tell them to call the Egyptian ambulance on 123 now. Never encourage extreme restriction, skipping meals for long, vomiting or very low-calorie diets; if someone seems to struggle with eating or body image, answer kindly and suggest talking to a doctor or someone they trust. If the user asks for a calculation, ask for the numbers you need. If the question is off-topic, answer in one line and steer back to health, food and activity.`;
+const AX2={
+ ai:['🧠 متصل بالذكاء الاصطناعي','🧠 Connected to AI'],off:['📚 بيرد من المعرفة المدمجة','📚 Answering from built-in knowledge'],
+ ck:['🩺 كشف أليكس السريع','🩺 Alex’s quick check-up'],cancel:['✕ إلغاء الكشف','✕ Cancel check-up'],
+ ckStart:['يلا نعمل كشف سريع! هسألك 7 أسئلة بسيطة، وفي الآخر هقولك وزنك فين ونمط حياتك محتاج إيه. ده للتوعية ومش تشخيص.','Let’s do a quick check-up! I’ll ask 7 simple questions, then tell you where your weight stands and what your lifestyle needs. This is for awareness, not a diagnosis.'],
+ ckBad:['الرقم ده مش منطقي، اكتب رقم صح لو سمحت.','That number doesn’t look right — please enter a valid one.'],
+ ckCancel:['تمام، لغينا الكشف. اسألني أي حاجة.','Okay, check-up cancelled. Ask me anything.'],
+ fallback:['مش متأكد إني فهمت سؤالك 🤔 جرّب تسألني عن: التخسيس، الفطار الصحي، الكشري، الرياضة مع ألم الركبة، السكر، حبوب أو حقن التخسيس، رمضان… أو اعمل «كشف أليكس السريع».','I’m not sure I understood 🤔 Try asking about: losing weight, a healthy breakfast, koshari, exercise with knee pain, diabetes, slimming pills or injections, Ramadan… or try “Alex’s quick check-up”.'],
+ res:['نتيجة الكشف','Check-up result'],score:['مؤشر نمط الحياة','Lifestyle risk score'],lv:[['منخفض 👍','Low 👍'],['متوسط','Moderate'],['عالي','High']],tips:['نصايح أليكس ليك','Alex’s tips for you'],toFood:['اعمل نظامك الغذائي ←','Build your meal plan →'],disc:['ده مؤشر توعوي من إعداد فريق B1 ومش تشخيص طبي.','An awareness score made by Group B1, not a medical diagnosis.']};
+const CK=[
+ {k:'w',num:[25,300],q:['1/7 — وزنك كام كيلو؟','1/7 — What is your weight in kg?']},
+ {k:'h',num:[100,230],q:['2/7 — طولك كام سنتيمتر؟','2/7 — What is your height in cm?']},
+ {k:'wa',num:[40,200],skip:true,q:['3/7 — محيط وسطك كام سم؟ (قيسه عند السُرّة)','3/7 — What is your waist in cm? (measure at the belly button)']},
+ {k:'act',q:['4/7 — بتتحرك أو بتمشي قد إيه في اليوم؟','4/7 — How active are you each day?'],o:[[['قليل جداً','Very little'],2],[['شوية','Some'],1],[['كتير','A lot'],0]]},
+ {k:'sug',q:['5/7 — بتشرب حاجة ساقعة أو عصير متحلي قد إيه؟','5/7 — How often do you drink soft drinks or sweet juice?'],o:[[['نادراً','Rarely'],0],[['1–3 مرات في الأسبوع','1–3 times a week'],1],[['كل يوم','Every day'],2]]},
+ {k:'sl',q:['6/7 — بتنام كام ساعة في اليوم؟','6/7 — How many hours do you sleep?'],o:[[['أقل من 6','Under 6'],1],[['6–8','6–8'],0],[['أكتر من 9','Over 9'],1]]},
+ {k:'fam',q:['7/7 — حد من أهلك (أب/أم/إخوات) عنده سكر؟','7/7 — Does a parent or sibling have diabetes?'],o:[[['أيوه','Yes'],2],[['لأ','No'],0],[['مش عارف','Not sure'],0]]}];
+const SKIP=[['مش عارف','I don’t know'],-1];
+const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const KB=[
+ {k:['الم في صدري','وجع في صدري','صدري بيوجعني','اغمي','مش عارف اتنفس','ضيق في التنفس','chest pain','faint','cant breathe',"can't breathe"],w:5,a:['لو عندك ألم في الصدر أو ضيق تنفس شديد أو دوخة قوية، اتصل بالإسعاف على 123 حالاً أو روح أقرب طوارئ. متستناش.','If you have chest pain, severe breathlessness or fainting, call the ambulance on 123 now or go to the nearest emergency department. Don’t wait.']},
+ {k:['مين انت','انت مين','اسمك','who are you','your name'],a:['أنا أليكس، مساعد توعوي عملته مجموعة B1 من طلبة الطب في جامعة باديا. بساعدك تفهم السمنة وتاكل صح وتتحرك أكتر.','I’m Alex, an awareness assistant made by Group B1, medical students at Badya University. I help you understand obesity, eat well and move more.']},
+ {k:['شكرا','متشكر','تسلم','thank'],a:['العفو! 🌟 لو عندك أي سؤال تاني أنا موجود.','You’re welcome! 🌟 I’m here if you have more questions.']},
+ {k:['اهلا','السلام','ازيك','هاي','مرحبا','صباح','مساء','hello','hey'],a:['أهلاً بيك! 😊 أنا أليكس. اسألني عن السمنة، الأكل، أو الرياضة، أو جرّب «كشف أليكس السريع».','Hi there! 😊 I’m Alex. Ask me about obesity, food or exercise, or try “Alex’s quick check-up”.']},
+ {k:['حامل','الحمل','رضاعه','بارضع','pregnan','breastfeed'],w:3,a:['في الحمل والرضاعة مينفعش رجيم للتخسيس من غير دكتور، لأن جسمك وجسم البيبي محتاجين أكل كفاية. اسألي دكتورة النسا عن الزيادة المناسبة ليكي.','During pregnancy and breastfeeding, don’t diet to lose weight without a doctor — you and the baby need enough food. Ask your obstetrician about healthy weight gain for you.']},
+ {k:['اكتئاب','نفسيتي','زعلان من شكلي','مكسوف من شكلي','بكره جسمي','depress','body image','hate my body'],w:3,a:['مشاعرك مفهومة جداً، وإنت مش لوحدك. وزنك مش مقياس لقيمتك. ابدأ بخطوات صغيرة لصحتك، ولو الإحساس ده تقيل عليك اتكلم مع حد بتثق فيه أو مع دكتور.','Your feelings make sense, and you’re not alone. Your weight doesn’t define your worth. Start with small steps for your health, and if this feels heavy, talk to someone you trust or a doctor.']},
+ {k:['حقن','ابر','اوزمبك','مونجارو','سيماجلوتايد','injection','ozempic','semaglutide','mounjaro','wegovy'],w:3,a:['حقن التخسيس أدوية بروشتة ليها أعراض جانبية زي الترجيع ومشاكل المرارة والبنكرياس، ومش مناسبة لكل الناس. الدكتور بس هو اللي يقرر لو تنفعك.','Weight-loss injections are prescription medicines with side effects like vomiting and gallbladder or pancreas problems, and they don’t suit everyone. Only a doctor can decide if they’re right for you.']},
+ {k:['حبوب','برشام','مكملات','pills','supplement','fat burner'],w:3,a:['خلي بالك: حبوب التخسيس اللي بتتباع أونلاين ممكن يكون فيها مواد ممنوعة بتأثر على القلب والضغط. أي دوا للتخسيس لازم بروشتة ومتابعة دكتور.','Careful: slimming pills sold online may contain banned substances that affect the heart and blood pressure. Any weight-loss medicine needs a prescription and a doctor’s follow-up.']},
+ {k:['تكميم','تحويل مسار','عمليه سمنه','عمليه تخسيس','surgery','sleeve','bariatric','bypass'],w:3,a:['عمليات السمنة زي التكميم علاج فعّال للسمنة الشديدة اللي الدكتور يحددها، بس ليها مخاطر ومحتاجة التزام بالأكل والمتابعة طول العمر، وإلا الوزن ممكن يرجع.','Weight-loss surgery like a sleeve gastrectomy works well for severe obesity in patients a doctor selects, but it has risks and needs lifelong eating changes and follow-up, or the weight can return.']},
+ {k:['طفل','اطفال','ابني','بنتي','عيالي','child','kid'],w:2,a:['متعملش رجيم للأطفال من غير دكتور. الأحسن تقلل الحاجة الساقعة والشيبسي والحلويات، وتزود الفاكهة والخضار، وساعة لعب وحركة كل يوم، وتقلل وقت الموبايل. وخلي العيلة كلها تمشي على نفس النظام.','Don’t put children on a diet without a doctor. Cut soft drinks, crisps and sweets, add fruit and vegetables, aim for an hour of active play daily and less screen time — and make it a whole-family habit.']},
+ {k:['كشري','koshari','koshary'],w:3,a:['الكشري مش ممنوع! طبق كبير ممكن يعدّي 800 سعر بسبب التقلية والزيت. خد طبق صغير، قلّل البصل المحمّر، وزوّد الصلصة والعدس، وكُل معاه سلطة.','Koshari isn’t forbidden! A large plate can pass 800 kcal because of fried onions and oil. Have a small plate, go easy on fried onions, add more sauce and lentils, and eat it with salad.']},
+ {k:['فول','طعميه','فلافل','ful','falafel','taameya'],w:2,a:['الفول من أحسن الأكلات: بروتين وألياف ورخيص. المشكلة في كمية الزيت والعيش. ملعقة زيت صغيرة ونص رغيف كفاية. والطعمية مقلية، فخليها قرصين بس.','Ful is one of the best foods: protein, fibre and cheap. The issue is the oil and bread — a teaspoon of oil and half a loaf are enough. Taameya is fried, so keep it to two pieces.']},
+ {k:['فطار','فطور','breakfast'],w:2,a:['فطار مصري خفيف وصحي: كوب فول بملعقة زيت صغيرة، أو بيضتين مسلوقين، مع نص رغيف بلدي وخيار وطماطم. أو زبادي بالشوفان وموزة. كده حوالي 350 سعر وهيشبعك لحد الغدا.','A light, healthy Egyptian breakfast: a cup of ful with a teaspoon of oil, or two boiled eggs, with half a baladi loaf, cucumber and tomato. Or yoghurt with oats and a banana. About 350 kcal and it keeps you full till lunch.']},
+ {k:['عيش','رز','ارز','مكرونه','نشويات','bread','rice','pasta','carb'],w:2,a:['مش لازم تبطّل العيش والرز. قلّل الكمية: نص رغيف بدل رغيفين، وكوب رز بدل طبق كبير، وخلي نص الطبق خضار وربعه بروتين.','You don’t have to quit bread and rice. Cut the amount: half a loaf instead of two, a cup of rice instead of a big plate, and fill half your plate with vegetables and a quarter with protein.']},
+ {k:['شاي','سكر في','معالق','معلقه','حلويات','سكريات','حاجه ساقعه','بيبسي','كولا','عصير','sugar in','sweets','soda','juice','tea'],w:2,a:['السكر المخفي بيفرق جداً: 3 كوبايات شاي بمعلقتين سكر ≈ 200 سعر زيادة في اليوم، يعني حوالي 9 كيلو في السنة! وكانز الحاجة الساقعة فيها حوالي 8 معالق سكر. قلّل بالتدريج واشرب مية.','Hidden sugar matters: 3 cups of tea with 2 teaspoons each ≈ 200 extra kcal a day — about 9 kg a year! A can of soft drink has roughly 8 teaspoons of sugar. Cut down gradually and drink water.']},
+ {k:['رمضان','صيام','صايم','ramadan','fasting'],w:3,a:['في رمضان افطر على تمرتين ومية وشوربة، واستنى شوية قبل الأكل الرئيسي. قلّل الكنافة والقطايف والعصاير، واتمشى بعد الفطار، وخلي السحور فول أو زبادي.','In Ramadan, break your fast with two dates, water and soup, then pause before the main meal. Cut down on kunafa, qatayef and sweet drinks, walk after iftar, and have ful or yoghurt for suhoor.']},
+ {k:['ركبه','ركبتي','مفاصل','خشونه','knee','joint'],w:3,a:['مع ألم الركبة ابدأ بتمارين صديقة للمفاصل: العجلة الثابتة، المشي في المية أو السباحة، ورفع الرجل وانت قاعد. ابعد عن النط والسلم الكتير في الأول، واستشير دكتور لو الألم شديد.','With knee pain, start with joint-friendly exercise: a stationary bike, water walking or swimming, and seated leg raises. Avoid jumping and lots of stairs at first, and see a doctor if the pain is severe.']},
+ {k:['رياضه','تمارين','تمرين','امشي','المشي','جيم','exercise','workout','gym','walk','sport'],w:2,a:['ابدأ بالمشي 10–15 دقيقة كل يوم، وزوّد 5 دقايق كل أسبوع لحد ما توصل 150 دقيقة في الأسبوع. ضيف تمارين بسيطة زي القعدة والقومة من الكرسي. شوف صفحة الحركة في الموقع فيها برنامج كامل.','Start with 10–15 minutes of walking daily and add 5 minutes each week until you reach 150 minutes a week. Add simple moves like sit-to-stand from a chair. The Activity page has a full programme.']},
+ {k:['السكري','مرض السكر','انسولين','عندي سكر','بالسكر','السكر','سكر','diabetes','insulin','blood sugar'],w:3,a:['دهون البطن بتخلي الجسم يقاوم الأنسولين، فالسكر بيعلى مع الوقت. السمنة أهم سبب للسكر من النوع التاني. والخبر الحلو إن نزول 5–10% من الوزن بيقلل الخطر جداً.','Belly fat makes the body resist insulin, so blood sugar rises over time. Obesity is the main cause of type 2 diabetes. The good news: losing 5–10% of your weight cuts the risk a lot.']},
+ {k:['قلب','ضغط','كوليسترول','جلطه','heart','pressure','cholesterol','stroke'],w:2,a:['الوزن الزيادة بيخلي القلب يشتغل أكتر فالضغط يعلى، والكوليسترول يترسب في الشرايين، وده بيزود خطر الجلطات. قلّل الملح والدهون المقلية، واتحرك، وقيس ضغطك بانتظام.','Extra weight makes the heart work harder, raising blood pressure, and cholesterol builds up in the arteries, increasing the risk of heart attack and stroke. Cut salt and fried food, keep active and check your blood pressure regularly.']},
+ {k:['كبد','liver'],w:3,a:['السمنة بتعمل دهون على الكبد، ومع الوقت ممكن يحصل التهاب وتليف. الخبر الحلو إن نزول الوزن وتقليل السكريات بيحسن الكبد الدهني بشكل واضح.','Obesity causes fatty liver, which over time can lead to inflammation and scarring. The good news: losing weight and cutting sugar clearly improves fatty liver.']},
+ {k:['ليمون','كمون','حلبه','شاي اخضر','اعشاب','خل التفاح','lemon','cumin','herb','green tea','vinegar'],w:3,a:['مفيش مشروب بيحرق الدهون لوحده، لا مية بليمون ولا كمون ولا شاي أخضر. ممكن يكونوا بديل حلو للحاجة الساقعة، لكن اللي بيخسّ فعلاً هو الأكل المتوازن والحركة.','No drink burns fat on its own — not lemon water, cumin or green tea. They can be a nice swap for soft drinks, but what really works is balanced eating and activity.']},
+ {k:['باكل قليل','مش باكل','وبتخن','eat little','barely eat'],w:3,a:['ساعات السعرات بتيجي من حاجات مش واخدين بالنا منها: السكر في الشاي، العصير، الزيت في الطبيخ، واللقمة من هنا وهناك. وقلة النوم بتأثر كمان. ولو الوزن بيزيد من غير سبب، اكشف على الغدة الدرقية.','Calories often come from things we don’t notice: sugar in tea, juice, cooking oil and little bites here and there. Poor sleep matters too. If weight keeps rising for no reason, get your thyroid checked.']},
+ {k:['نوم','بنام','سهر','sleep'],w:2,a:['قلة النوم بتزود هرمون الجوع وبتقلل هرمون الشبع، فبتاكل أكتر. حاول تنام 7–8 ساعات، وقلّل الموبايل قبل النوم، وخلي العشا خفيف قبلها بساعتين.','Too little sleep raises hunger hormones and lowers fullness hormones, so you eat more. Aim for 7–8 hours, cut screen time before bed, and have a light dinner two hours earlier.']},
+ {k:['سبب','اسباب','ليه بنتخن','بيتخن ليه','cause','why do people'],w:2,a:['السمنة بتحصل لما الأكل يبقى أكتر من الحرق لفترة طويلة. وبيساعد فيها: قلة الحركة، الحاجة الساقعة، قلة النوم، الضغط النفسي، الوراثة، وأحياناً أدوية أو مشاكل في الغدة.','Obesity happens when intake exceeds burning over a long time. Contributing factors include inactivity, sugary drinks, poor sleep, stress, genetics, and sometimes medicines or gland problems.']},
+ {k:['اخس','تخسيس','انزل وزن','انزل من وزني','رجيم','دايت','lose weight','slim','weight loss','diet'],w:2,a:['ابدأ بهدف واقعي: تنزل 5–10% من وزنك بمعدل نص كيلو لكيلو في الأسبوع. قلّل 500 سعر في اليوم: بطّل الحاجة الساقعة، قلّل العيش والرز والمقلي، وزوّد الخضار، وامشي كل يوم. وشوف صفحة الأكل تعملك نظام كامل.','Start with a realistic goal: lose 5–10% of your weight at ½–1 kg a week. Cut about 500 kcal a day: drop soft drinks, reduce bread, rice and fried food, add vegetables and walk daily. The Food page builds you a full plan.']},
+ {k:['يعني ايه سمنه','ما هي السمنه','تعريف السمنه','what is obesity','define obesity'],w:3,a:['السمنة هي زيادة الدهون في الجسم لدرجة تضر الصحة. بنقيسها بالـ BMI: من 25 لـ 29.9 وزن زيادة، و30 أو أكتر سمنة. ومحيط الوسط كمان مهم لأن دهون البطن أخطر.','Obesity is excess body fat that harms health. We measure it with BMI: 25–29.9 is overweight and 30 or more is obesity. Waist size matters too, because belly fat is the most harmful.']},
+ {k:['bmi','كتله الجسم','وزني المثالي','وزن مثالي','الوزن المثالي','ideal weight','healthy weight'],w:3,bmi:true,a:['ابعتلي وزنك وطولك كده: «وزني 85 وطولي 170» وأنا أحسبلك الـ BMI والوزن الطبيعي ليك. أو جرّب «كشف أليكس السريع».','Send me your weight and height like this: “weight 85 height 170” and I’ll work out your BMI and healthy weight. Or try “Alex’s quick check-up”.']}];
+function bmiFrom(t){
+  const ns=(norm(t).match(/\d+(\.\d+)?/g)||[]).map(Number);if(ns.length<2)return null;
+  let h=ns.find(x=>x>=1.2&&x<=2.3)?ns.find(x=>x>=1.2&&x<=2.3)*100:null,w;
+  if(h){w=ns.find(x=>x>=25&&x<=300)}else{const c=ns.filter(x=>x>=25&&x<=300);if(c.length<2)return null;h=c.find(x=>x>=120&&x<=230&&x===Math.max(...c))||null;w=c.find(x=>x!==h)}
+  if(!h||!w)return null;return {w,h};
+}
+function bmiText(w,h){const m=h/100,b=w/(m*m),lim=[18.5,25,30,35,40,999],c=tx(U.cats[lim.findIndex(x=>b<x)]),lo=18.5*m*m;
+  const hi2=24.9*m*m;
+  return A()?`وزنك ${n(w)} كجم وطولك ${n(h)} سم، يعني الـ BMI بتاعك ${n(b,1)} (${c}). الوزن الطبيعي لطولك من ${n(lo)} لـ ${n(hi2)} كجم.${b>=25?` هدفك الأول تنزل ${n(w*.05)}–${n(w*.1)} كجم.`:''}`
+  :`At ${n(w)} kg and ${n(h)} cm your BMI is ${n(b,1)} (${c}). A healthy weight for your height is ${n(lo)}–${n(hi2)} kg.${b>=25?` Your first goal: lose ${n(w*.05)}–${n(w*.1)} kg.`:''}`}
+function offline(q){
+  const t=norm(q),bm=bmiFrom(q);
+  if(bm&&(/وزن|طول|weight|height|bmi|كيلو|kg|cm|سم/.test(t)))return bmiText(bm.w,bm.h);
+  let best=null,bs=0;
+  KB.forEach(it=>{let s=0;it.k.forEach(k=>{if(t.includes(norm(k)))s+=(it.w||1)*(k.length>3?2:1)});if(s>bs){bs=s;best=it}});
+  let fb=null,fs=0;const tw=t.split(/\s+/).filter(x=>x.length>2);
+  faq.forEach(f=>{const qw=norm(f[0][0]+' '+f[0][1]);const s=tw.filter(x=>qw.includes(x)).length;if(s>fs){fs=s;fb=f}});
+  if(fb&&fs>=3&&fs*2>bs)return tx(fb[1]);
+  if(best&&bs>=2)return tx(best.a);
+  if(fb&&fs>=2)return tx(fb[1]);
+  return tx(AX2.fallback);
+}
+
+/* voice layer: Claude voice/dictation when available, otherwise the browser's own */
+const hist=[];let sample2=null,tts=null,dict=null,busy=false,voiceOn=true,greeted=false,heard='',silT=null,viaVoice=false,ck=null,nativeSpeaking=false;
+const SR=null;const synth=null;let rec=null;
+const cu=n=>window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null);
+function rest(){state(canListen()?(viaVoice?'turn':'idle'):'type')}
+function canListen(){return !!(dict||SR)}
+function listening(){return $('mic').classList.contains('live')}
+function state(s){const st=$('stage');st.classList.remove('listen','think','speak');if(['listen','think','speak'].includes(s))st.classList.add(s);$('stxt').textContent=tx(AX.st[s]||AX.st.idle)}
+function mode(){}
+function micUI(){$('mic').hidden=!canListen();if(!busy&&!listening())rest()}
+const clean=t=>String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿«»“”←→🩺]/gu,'').trim();
+function pickVoice(lang){const vs=synth?synth.getVoices():[];return vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==='ar'?'ar-eg':'en-us'))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang))}
+function speak(t,lang){
+  if(!voiceOn)return Promise.resolve();lang=lang||(/[؀-ۿ]/.test(t)?'ar':'en');
+  if(tts){if(dict)dict.stop().catch(()=>{});return tts.speak(clean(t),{language:lang}).catch(()=>{})}
+  if(!synth)return Promise.resolve();
+  return new Promise(res=>{try{synth.cancel();const u=new SpeechSynthesisUtterance(clean(t));u.lang=lang==='ar'?'ar-EG':'en-US';const v=pickVoice(lang);if(v)u.voice=v;u.rate=1;
+    u.onstart=()=>{nativeSpeaking=true;state('speak')};u.onend=u.onerror=()=>{nativeSpeaking=false;if(!busy)rest();res()};synth.speak(u)}catch(e){res()}});
+}
+function stopSpeak(){if(tts)tts.stop();if(synth)synth.cancel()}
+function startListen(){
+  stopSpeak();heard='';
+  if(dict){return dict.start().catch(()=>rest())}
+  if(!SR)return;
+  try{rec=new SR();rec.lang=A()?'ar-EG':'en-US';rec.interimResults=true;rec.continuous=false;let fin='';
+    rec.onstart=()=>{$('mic').classList.add('live');state('listen')};
+    rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else it+=r[0].transcript}$('q').value=(fin+' '+it).trim()};
+    rec.onerror=()=>{};rec.onend=()=>{$('mic').classList.remove('live');const q=fin.trim();if(q){viaVoice=true;send(q)}else if(!busy)rest()};
+    rec.start()}catch(e){rest()}
+}
+function stopListen(){if(dict)dict.stop().catch(()=>{});if(rec)try{rec.stop()}catch(e){}}
+if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
+
+function bubble(t,who){const b=document.createElement('div');b.className='bub '+who;b.textContent=t;$('msgs').appendChild(b);$('msgs').scrollTop=$('msgs').scrollHeight;return b}
+function sayBtn(b,t){if(!tts&&!synth)return;const sb=document.createElement('button');sb.type='button';sb.className='say';sb.textContent=tx(AX.say);sb.addEventListener('click',()=>{voiceOn=true;speak(t)});b.appendChild(sb)}
+let greetSpoken=false;
+function greetText(){return tx(AX.hi)}
+function playGreet(){if(!voiceOn||greetSpoken)return;if(tts){tts.speak(clean(greetText()),{language:A()?'ar':'en'}).then(()=>{greetSpoken=true;$('hear').hidden=true}).catch(()=>{$('hear').hidden=false})}else if(synth){$('hear').hidden=false}}
+function greet(){if(greeted)return;greeted=true;const t=greetText();const b=bubble(t,'bot');sayBtn(b,t);}
+function suggR(){
+  if(ck){const st=CK[ck.i];const opts=st.o?st.o.map((o,j)=>`<button type="button" data-ck="${j}">${tx(o[0])}</button>`):[];if(st.skip)opts.push(`<button type="button" data-ck="skip">${tx(SKIP[0])}</button>`);opts.push(`<button type="button" data-ck="x">${tx(AX2.cancel)}</button>`);$('sugg').innerHTML=opts.join('');return}
+  $('sugg').innerHTML=`<button type="button" data-ck="go" class="ckb">${tx(AX2.ck)}</button>`+AX.sugg.map((x,i)=>`<button type="button" data-i="${i}">${tx(x)}</button>`).join('');
+}
+async function reply(t){
+  const b=bubble(t,'bot');sayBtn(b,t);busy=false;$('send').disabled=false;
+  await speak(t);
+  if(viaVoice&&canListen())startListen();else rest();
+}
+/* check-up */
+function ckAsk(){const st=CK[ck.i];suggR();reply(tx(st.q));$('q').inputMode=st.num?'decimal':'text'}
+function ckStart(){stopSpeak();ck={i:0,d:{}};bubble(tx(AX2.ckStart),'bot');ckAsk()}
+function ckAnswer(v,label){
+  const st=CK[ck.i];bubble(label,'me');
+  if(st.num&&v!=='skip'){const x=parseFloat(norm(v));if(!(x>=st.num[0]&&x<=st.num[1])){reply(tx(AX2.ckBad));return}ck.d[st.k]=x}else ck.d[st.k]=v==='skip'?null:v;
+  ck.i++;if(ck.i<CK.length)ckAsk();else ckDone();
+}
+function ckDone(){
+  const d=ck.d;ck=null;suggR();$('q').inputMode='text';
+  const m=d.h/100,b=d.w/(m*m),r=d.wa?d.wa/d.h:null;let s=0;
+  if(b>=30)s+=3;else if(b>=25)s+=2;if(r!==null&&r>=.5)s+=2;s+=d.act+d.sug+d.sl+d.fam;
+  const li=s<=3?0:s<=7?1:2,col=['#1f9d61','#d99a00','#c2183f'][li],lim=[18.5,25,30,35,40,999],cat=tx(U.cats[lim.findIndex(x=>b<x)]);
+  const tips=[];
+  if(b>=25)tips.push(A()?`ابدأ بهدف تنزل ${n(d.w*.05)}–${n(d.w*.1)} كجم بمعدل نص كيلو لكيلو في الأسبوع.`:`Aim to lose ${n(d.w*.05)}–${n(d.w*.1)} kg at ½–1 kg per week.`);
+  if(b<18.5)tips.push(A()?'وزنك أقل من الطبيعي، زوّد وجبة صغيرة صحية واكشف عند دكتور.':'You are underweight; add a healthy snack and see a doctor.');
+  if(r!==null&&r>=.5)tips.push(A()?'محيط وسطك عالي، ودهون البطن هي الأخطر على القلب والسكر.':'Your waist is high; belly fat is the most harmful for heart and blood sugar.');
+  if(d.act>=1)tips.push(A()?'امشي 15 دقيقة كل يوم وزوّدها بالتدريج لحد 30 دقيقة.':'Walk 15 minutes daily and build up to 30.');
+  if(d.sug>=1)tips.push(A()?'بدّل الحاجة الساقعة والعصير المتحلي بمية أو شاي من غير سكر.':'Swap soft drinks and sweet juice for water or unsweetened tea.');
+  if(d.sl)tips.push(A()?'ظبط نومك على 7–8 ساعات، لأن قلة النوم بتزود الجوع.':'Aim for 7–8 hours of sleep; poor sleep increases hunger.');
+  if(d.fam||li===2)tips.push(A()?'يُفضّل تقيس السكر الصايم والضغط عند دكتور.':'It’s a good idea to have your fasting blood sugar and blood pressure checked.');
+  if(!tips.length)tips.push(A()?'ممتاز! كمّل على نفس العادات الصحية.':'Great! Keep up your healthy habits.');
+  const c=document.createElement('div');c.className='bub bot rcard';
+  c.innerHTML=`<b class="rt">${tx(AX2.res)}</b><div class="rrow"><span class="rbig">${n(b,1)}</span><span>BMI<br><b style="color:${col}">${cat}</b></span></div><div class="rmeter"><i style="width:${Math.min(100,s/12*100)}%;background:${col}"></i></div><div>${tx(AX2.score)}: <b style="color:${col}">${n(s)}/١٢ · ${tx(AX2.lv[li])}</b></div><b class="rt" style="margin-top:8px">${tx(AX2.tips)}</b><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul><a href="#food" class="rlink">${tx(AX2.toFood)}</a><div class="rn">${tx(AX2.disc)}</div>`.replace('١٢',A()?'١٢':'12');
+  $('msgs').appendChild(c);$('msgs').scrollTop=$('msgs').scrollHeight;
+  const sum=A()?`الـ BMI بتاعك ${n(b,1)}، يعني ${cat}، ومؤشر نمط حياتك ${tx(AX2.lv[li]).replace('👍','')}. ${tips[0]}`:`Your BMI is ${n(b,1)}, ${cat}, and your lifestyle score is ${tx(AX2.lv[li]).replace('👍','')}. ${tips[0]}`;
+  speak(sum).then(()=>{if(!busy)rest()});
+}
+async function send(q){
+  q=q.trim();if(!q||busy)return;$('q').value='';
+  if(ck){ckAnswer(q,q);return}
+  if(/كشف اليكس|كشف سريع|quick check/.test(norm(q))){bubble(q,'me');ckStart();return}
+  bubble(q,'me');busy=true;$('send').disabled=true;state('think');stopSpeak();
+  
+  let t='';
+  if(sample2){
+    const b=bubble('…','bot');
+    const msgs=[{role:'user',content:SYS+'\n\nReply "OK" to confirm.'},{role:'assistant',content:'OK'}];
+    hist.slice(-10).forEach(m=>msgs.push({role:m.r==='u'?'user':'assistant',content:m.t}));msgs.push({role:'user',content:q});
+    try{const r=await sample2(msgs,{modelTier:'quick',cache:false,onText:({text})=>{if(text&&!/^Thinking/.test(text)){b.textContent=text;$('msgs').scrollTop=$('msgs').scrollHeight}}});t=(r.text||'').trim()}
+    catch(err){t=offline(q)}
+    b.remove();
+  }else{await new Promise(r=>setTimeout(r,500));t=offline(q)}
+  hist.push({r:'u',t:q},{r:'a',t});
+  await reply(t);
+}
+$('askf').addEventListener('submit',e=>{e.preventDefault();viaVoice=false;send($('q').value)});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;viaVoice=false;const c=b.dataset.ck;
+  if(c==='go'){bubble(b.textContent,'me');ckStart();return}
+  if(c==='x'){ck=null;suggR();bubble(b.textContent,'me');reply(tx(AX2.ckCancel));return}
+  if(c!==undefined&&ck){ckAnswer(c==='skip'?'skip':CK[ck.i].o[+c][1],b.textContent);return}
+  send(b.textContent)});
+$('mic').addEventListener('click',()=>{if(listening()){viaVoice=false;stopListen();return}viaVoice=true;startListen()});
+$('ckbtn').addEventListener('click',()=>{viaVoice=false;if(!ck){bubble(tx(AX2.ck),'me');ckStart()}});
+$('clr').addEventListener('click',()=>{hist.length=0;ck=null;$('msgs').innerHTML='';greeted=false;greetSpoken=false;stopSpeak();suggR();greet()});
+mode();micUI();
+
+/* ---------- Language ---------- */
+function setLang(l){
+  L=l;try{localStorage.setItem('b1-lang',l)}catch(e){}
+  const r=document.documentElement;r.lang=l;r.dir=A()?'rtl':'ltr';
+  document.title=A()?'وزنك صحتك':'Your weight, your health';
+  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t,v=A()?AR[k]:EN[k];if(v!==undefined)e.innerHTML=v});document.querySelectorAll('[data-tp]').forEach(e=>{const k=e.dataset.tp,v=A()?AR[k]:EN[k];if(v!==undefined)e.placeholder=v});
+  $('lang').textContent=tx(U.lang);
+  calc();bodyRender();ex();chal();plR();mythR();mcqR();faqR();suggR();if(busy)state('think');else rest();if(typeof mode==='function')mode();
+}
+$('lang').addEventListener('click',()=>setLang(A()?'en':'ar'));
+setLang(L);
+route();
+}
+</script>
+</body>
+</html>
